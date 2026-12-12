@@ -24,14 +24,59 @@
     var a = e.target.closest('a');
     if (!a) return;
     var href = a.getAttribute('href') || '';
-    if (href.indexOf('tel:') === 0) track('telefoon_klik', href);
-    else if (href.indexOf('mailto:') === 0) track('email_klik', href);
-    else if (href.indexOf('wa.me') !== -1) track('whatsapp_klik', a.textContent.trim());
+    if (href.indexOf('tel:') === 0) track('telefoon_klik', 'telefoon');
+    else if (href.indexOf('mailto:') === 0) track('email_klik', 'email');
+    else if (href.indexOf('wa.me') !== -1) track('whatsapp_klik', 'whatsapp');
     else if (href.indexOf('#offerte') !== -1) track('offerte_klik', a.textContent.trim());
   });
   var form = document.querySelector('form[action*="formspree"]');
   if (form) {
-    form.addEventListener('submit', function () { track('offerte_aanvraag', 'formulier_submit'); });
+    // Only a confirmed Formspree response counts as an accepted quote request.
+    // Keep the native POST available when JavaScript/fetch is unavailable.
+    if (typeof fetch === 'function' && typeof FormData === 'function') {
+      var pending = false;
+      var submit = form.querySelector('button[type="submit"]');
+      var status = form.querySelector('[data-quote-status]');
+      if (status && submit) {
+        form.addEventListener('submit', async function (event) {
+          event.preventDefault();
+          if (pending) return;
+          pending = true;
+          submit.disabled = true;
+          form.setAttribute('aria-busy', 'true');
+          status.textContent = 'Je aanvraag wordt verzonden…';
+          try {
+            var response = await fetch(form.action, {
+              method: 'POST',
+              body: new FormData(form),
+              headers: { Accept: 'application/json' }
+            });
+            if (!response.ok) {
+              status.textContent = 'Je aanvraag kon niet worden bevestigd. Je gegevens blijven staan. Controleer je gegevens of neem contact op via WhatsApp.';
+              return;
+            }
+            var result = await response.json();
+            if (result.ok !== true) {
+              status.textContent = 'De ontvangst is niet bevestigd. Neem contact op via WhatsApp voordat je opnieuw verzendt.';
+              return;
+            }
+            status.textContent = 'Bedankt! Je offerteaanvraag is ontvangen. We nemen zo snel mogelijk contact met je op.';
+            form.reset();
+            try {
+              if (typeof gtag === 'function' && location.hostname === 'denhartog-wandafwerking.nl') {
+                gtag('event', 'offerte_ontvangen', { event_category: 'conversie', event_label: 'formspree_bevestigd' });
+              }
+            } catch (analyticsError) { /* analytics must never affect submission */ }
+          } catch (error) {
+            status.textContent = 'We konden de ontvangst niet bevestigen. Je gegevens blijven staan. Neem via WhatsApp contact op voordat je opnieuw verzendt.';
+          } finally {
+            pending = false;
+            submit.disabled = false;
+            form.removeAttribute('aria-busy');
+          }
+        });
+      }
+    }
     var file = form.querySelector('input[type="file"]');
     if (file) {
       file.addEventListener('change', function () {
