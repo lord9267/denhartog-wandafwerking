@@ -35,8 +35,8 @@
 <section class="hero" id="home"><div class="wrap">
   <div class="hero-text">
     <span class="eyebrow">Behangen &amp; sauzen · nieuwbouw en renovatie</span>
-    <h1>Strakke wanden, door de broers die het <em>zelf</em> doen.</h1>
-    <p class="lead">Wij zijn Luc en Migiel. Sinds 2010 behangen en sauzen we nieuwbouwwoningen door heel Nederland, met z'n tweeën, zonder onderaannemers. Je krijgt één vaste prijs per m² en binnen 24 uur een offerte.</p>
+    <h1>Strakke wanden voor je <em>nieuwe huis.</em></h1>
+    <p class="lead">Wij zijn Luc en Migiel uit <a href="/renovlies-dordrecht/">Dordrecht</a>. Sinds 2010 behangen en sauzen we nieuwbouwwoningen door heel Nederland, met z'n tweeën, zonder onderaannemers. Je krijgt één vaste prijs per m² en binnen 24 uur een offerte.</p>
     <div class="btns">
       <a class="btn btn-p" href="#offerte">Gratis offerte aanvragen <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       <a class="btn btn-s" href="https://wa.me/31640837590"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 21l2.2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>Stuur een WhatsApp</a>
@@ -81,7 +81,7 @@
     <article class="card pad service feature">
       <img src="/assets/img/zevenhuizen/zevenhuizen-08-1600.webp" srcset="/assets/img/zevenhuizen/zevenhuizen-08-800.webp 800w, /assets/img/zevenhuizen/zevenhuizen-08-1600.webp 1600w" sizes="(max-width: 700px) 100vw, 33vw" width="1200" height="1600" alt="Woonkamer met tv-wand en inbouwhaard na behangen en sauzen, project Zevenhuizen" loading="lazy" decoding="async">
       <h3>Behangen &amp; sauzen</h3>
-      <p>Van kale bouwmuur tot afgewerkte wand in één opdracht. Dit kiezen bijna al onze nieuwbouwklanten: één prijs, één planning, één aanspreekpunt.</p>
+      <p>Van kale bouwmuur tot afgewerkte wand. Lees hoe we <a href="/renovlies-behangen/">renovlies aanbrengen en sauzen</a>, van schuren tot de laatste verflaag.</p>
       <a class="more" href="#pakketten">Bekijk de pakketten <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </article>
   </div>
@@ -211,9 +211,22 @@
       </div>
       <div class="fields">
         <div class="field"><label for="f-m2">Wandoppervlak (m², inclusief ramen en deuren)</label><input id="f-m2" name="oppervlakte" type="number" min="0" inputmode="numeric" placeholder="Bijv. 250"></div>
-        <div class="field"><label for="f-pakket">Pakket</label><select id="f-pakket" name="pakket"><option>Weet ik nog niet</option><option value="pure">Sfeer Pure · €11,00/m²</option><option value="basis">Sfeer Basis · €15,00/m²</option><option value="balance">Sfeer Balance · €17,50/m²</option><option value="exclusive">Sfeer Exclusive · €19,00/m²</option></select></div>
+        <div class="field"><label for="f-pakket">Pakket</label><select id="f-pakket" name="pakket"><option>Weet ik nog niet</option><option value="pure">Sfeer Pure · €11,00/m²</option><option value="basis">Sfeer Basis · €15,00/m²</option><option value="balance">Sfeer Balance · €17,50/m²</option><option value="exclusive">Sfeer Exclusive · €19,00/m²</option><option value="glasvlies">Glasvlies op maat</option><option value="sauzen">Alleen sauzen</option></select></div>
       </div>
-      <div class="field"><label for="f-project">Nieuwbouwproject (optioneel)</label><input id="f-project" name="nieuwbouwproject" type="text" maxlength="150" placeholder="Bijv. Dordts Buiten"></div><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="f-buren" name="burenkorting" value="Ja, interesse"> Ik wil samen met mijn buren boeken</label><div class="field"><label for="f-datum">Opleverdatum of gewenste startdatum</label><input id="f-datum" name="startdatum" type="date"></div>
+      <div class="fields">
+        <div class="field"><label for="f-woning">Woningtype (optioneel)</label>
+          <select id="f-woning" name="woningtype">
+            <option value="">Maak een keuze</option>
+            <option value="appartement">Appartement</option>
+            <option value="tussenwoning">Tussenwoning</option>
+            <option value="hoekwoning">Hoekwoning</option>
+            <option value="twee-onder-een-kap">Twee-onder-een-kap</option>
+            <option value="vrijstaand">Vrijstaande woning</option>
+            <option value="anders">Anders</option>
+          </select>
+        </div>
+        <div class="field"><label for="f-project">Nieuwbouwproject (optioneel)</label><input id="f-project" name="nieuwbouwproject" type="text" maxlength="150" placeholder="Bijv. Dordts Buiten"></div>
+      </div><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="f-buren" name="burenkorting" value="Ja, interesse"> Ik wil samen met mijn buren boeken</label><div class="field"><label for="f-datum">Opleverdatum of gewenste startdatum</label><input id="f-datum" name="startdatum" type="date"></div>
       <div class="field"><label for="f-bericht">Opmerkingen</label><textarea id="f-bericht" name="bericht" placeholder="Kleuren, bijzonderheden, adres van je buur voor de burenkorting…"></textarea></div>
       <div class="field"><label for="f-plattegrond">Plattegrond (optioneel, max. 10 MB)</label><input id="f-plattegrond" name="plattegrond" type="file" accept=".pdf,.jpg,.jpeg,.png,.dwg,.svg"></div>
       <button class="btn btn-c" type="submit">Verstuur en ontvang je offerte binnen 24 uur</button><p class="form-note" role="status" aria-live="polite" data-quote-status></p>
@@ -232,6 +245,6 @@
   <div class="bottom"><span>© 2026 Den Hartog Wandafwerking</span><div><a href="/privacybeleid/">Privacybeleid</a><a href="/algemene-voorwaarden/">Algemene voorwaarden</a></div></div>
 </div></footer>
 <div class="mbar"><a class="btn btn-s" href="tel:+31640837590"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Bellen</a><a class="btn btn-p" href="https://wa.me/31640837590"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 21l2.2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>WhatsApp</a></div>
-<script src="/assets/site.js?v=3" defer></script>
+<script src="/assets/site.js?v=20261218-2" defer></script>
 <script>(function(){var s=document.getElementById('f-pakket'),m=document.getElementById('f-m2');if(!s||!m)return;var q=new URLSearchParams(location.search);function select(v){if(Array.from(s.options).some(function(o){return o.value===v}))s.value=v;}select(q.get('pakket'));var a=Number(q.get('m2'));if(Number.isFinite(a)&&a>0&&a<=3000)m.value=a;document.querySelectorAll('[data-sfeer]').forEach(function(e){e.addEventListener('click',function(){select(e.dataset.sfeer);});});})();</script></body>
 </html>
