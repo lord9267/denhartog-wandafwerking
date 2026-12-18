@@ -33,7 +33,13 @@
     var code = project && project.dataset.projectCode;
     var known = code && project.value === project.dataset.projectName && /^[a-z0-9-]{1,60}$/.test(code);
     var neighbor = document.getElementById('f-buren') || document.getElementById('pcBuren');
+    var route = new URLSearchParams(location.search).get('advies');
+    var place = document.getElementById('f-plaats');
+    var cityKey = place && place.value.trim().toLowerCase().replace(/\s+/g,'-');
+    var market = {'dordrecht':'drechtsteden','zwijndrecht':'drechtsteden','papendrecht':'drechtsteden','sliedrecht':'drechtsteden','hendrik-ido-ambacht':'drechtsteden','alblasserdam':'drechtsteden','rotterdam':'rotterdam','barendrecht':'rotterdam','ridderkerk':'rotterdam','utrecht':'utrecht','nieuwegein':'utrecht','houten':'utrecht','breda':'breda','almere':'flevoland','lelystad':'flevoland','dronten':'flevoland','zeewolde':'flevoland','emmeloord':'flevoland'};
     return {
+      offerte_route: ['team','keuze','prijs','oplevering','calculator'].includes(route) ? route : 'overig',
+      werkregio: cityKey && Object.prototype.hasOwnProperty.call(market,cityKey) ? market[cityKey] : 'overig',
       pakket: choice && ['basis','balance','pure','exclusive','glasvlies','sauzen'].includes(choice.value) ? choice.value : 'onbekend',
       woningtype: type && ['appartement','tussenwoning','hoekwoning','twee-onder-een-kap','vrijstaand','anders'].includes(type.value) ? type.value : 'onbekend',
       wandoppervlak_klasse: size,
@@ -64,12 +70,21 @@
     var a = e.target.closest('a');
     if (!a) return;
     var href = a.getAttribute('href') || '';
+    if (href.indexOf('/prijscalculator/?') === 0 && href.indexOf('advies=') !== -1) {
+      var pick = new URL(a.href,location.href).searchParams.get('pakket');
+      if (['pure','basis','balance','exclusive'].includes(pick)) track('pakket_bekeken','keuzehulp',{pakket:pick});
+    }
     if (href.indexOf('tel:') === 0) track('telefoon_klik', 'telefoon');
     else if (href.indexOf('mailto:') === 0) track('email_klik', 'email');
     else if (a.hasAttribute('data-share-project')) track('project_delen_klik', 'whatsapp');
     else if (href.indexOf('wa.me') !== -1) track('whatsapp_klik', 'whatsapp');
     else if (href.indexOf('#offerte') !== -1) {
       var details = quoteDetails();
+      var link = new URL(href, location.href);
+      var origin = link.searchParams.get('advies');
+      var selected = link.searchParams.get('pakket');
+      if (['team','keuze','prijs','oplevering','calculator'].includes(origin)) details.offerte_route = origin;
+      if (['pure','basis','balance','exclusive'].includes(selected)) details.pakket = selected;
       if (href.indexOf('buren=1') !== -1) details.burenkorting = 'ja';
       track('offerte_klik', a.id === 'pcQuote' ? 'prijscalculator' : 'offerte', details);
     }
@@ -274,3 +289,39 @@
 
 /* Verwijder de verlopen campagne ook uit lang geopende pagina's. */
 (function(){var end=Date.parse('2027-01-01T00:00:00+01:00');function expire(){if(Date.now()>=end)document.querySelectorAll('.dh-campaign').forEach(function(e){e.hidden=true;});}expire();if(Date.now()<end)setTimeout(expire,Math.min(end-Date.now(),2147483647));})();
+
+/* De tariefdatum is middernacht in Nederland, ook op een apparaat in een andere tijdzone. */
+(function(){
+  var rates = {pure:'12,00', basis:'16,50', balance:'19,50', exclusive:'23,00'};
+  var section = document.getElementById('pakketten');
+  if (!section || !document.querySelector('[data-tarief]')) return;
+  function showRates(){
+    var wait = Date.parse('2027-01-01T00:00:00+01:00')-Date.now();
+    if(wait>0){setTimeout(showRates,Math.min(wait,2147483647));return;}
+    document.querySelectorAll('[data-tarief]').forEach(function(el){
+      var rate = rates[el.dataset.tarief];
+      if(rate)el.textContent = '€ '+rate;
+    });
+    document.querySelectorAll('#f-pakket option').forEach(function(el){
+      if(rates[el.value])el.textContent=el.textContent.split(' · ')[0]+' · €'+rates[el.value]+'/m²';
+    });
+    document.querySelectorAll('script[type="application/ld+json"]').forEach(function(el){
+      try{
+        var obj=JSON.parse(el.textContent);
+        if(!obj.hasOfferCatalog)return;
+        obj.priceRange='€12,00 - €23,00 per m² incl. btw';
+        obj.hasOfferCatalog.itemListElement.forEach(function(offer){
+          if(!offer.priceSpecification || !offer.url)return;
+          var rate=rates[new URL(offer.url).searchParams.get('pakket')];
+          if(!rate)return;
+          offer.priceSpecification.price=rate.replace(',','.');
+          delete offer.priceSpecification.validThrough;
+          offer.priceSpecification.validFrom='2027-01-01';
+        });
+        el.textContent=JSON.stringify(obj);
+      }catch(ignore){}
+    });
+  }
+  showRates();
+  window.addEventListener('pageshow',function(){if(Date.now()>=Date.parse('2027-01-01T00:00:00+01:00'))showRates();});
+})();
