@@ -177,9 +177,9 @@
     box.innerHTML = '<button class="actie-sluiten" type="button" aria-label="Prijsactie sluiten">×</button>' +
       '<span class="eyebrow">Eindejaarsactie 2026</span>' +
       '<h2 id="dh-prijsactie-titel">In 2027 verhuizen? Zet je prijs dit jaar nog vast.</h2>' +
-      '<p>Vraag nog vóór 1 januari vrijblijvend een offerte aan voor renovlies, glasvlies of sauswerk. Bespreek met ons hoe je de huidige tarieven kunt behouden voor uitvoering in 2027.</p>' +
+      '<p>Vraag vrijblijvend een offerte aan voor renovlies, glasvlies of sauswerk. Geef uiterlijk 31 december 2026 akkoord op je offerte en behoud de tarieven van 2026, ook als wij het werk in 2027 uitvoeren.</p>' +
       '<a class="btn btn-p" href="/?actie=prijsactie-2026#offerte">Vraag mijn offerte aan</a>' +
-      '<small>Tot en met 31 december 2026</small>';
+      '<small>Akkoord op je offerte vóór 1 januari 2027</small>';
     var link = box.querySelector('a');
     var target = new URL(link.getAttribute('href'), location.origin);
     var project = params.get('project');
