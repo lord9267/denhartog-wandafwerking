@@ -113,3 +113,93 @@
   }
   var b=document.getElementById('f-buren');if(b&&q.get('buren')==='1')b.checked=true;
 })();
+
+/* Tijdelijke eindejaarsactie 2026 — vervalt om 00:00 Nederlandse tijd. */
+(function () {
+  var key = 'dh-prijsactie-2026-gezien';
+  var campaign = 'prijsactie-2026';
+  var end = Date.parse('2027-01-01T00:00:00+01:00');
+  var params = new URLSearchParams(location.search);
+  var quoteForm = document.querySelector('form[action*="formspree"]');
+  if (params.get('actie') === campaign && quoteForm) {
+    var source = document.createElement('input');
+    source.type = 'hidden';
+    source.name = 'actie';
+    source.value = campaign;
+    quoteForm.appendChild(source);
+  }
+  if (Date.now() >= end || params.get('actie') === campaign ||
+      location.hash === '#offerte' ||
+      /^\/(privacybeleid|algemene-voorwaarden)(\/|$)/.test(location.pathname)) return;
+
+  function recentlyShown() {
+    try {
+      return Date.now() - Number(localStorage.getItem(key) || 0) < 86400000;
+    } catch (e) {
+      try { return sessionStorage.getItem(key) === '1'; } catch (e) { return false; }
+    }
+  }
+  function remember() {
+    try { localStorage.setItem(key, String(Date.now())); }
+    catch (e) { try { sessionStorage.setItem(key, '1'); } catch (e) {} }
+  }
+  function event(name) {
+    try {
+      if (typeof gtag === 'function' && location.hostname === 'denhartog-wandafwerking.nl') {
+        gtag('event', name, {event_category: 'conversie', event_label: campaign});
+      }
+    } catch (e) {}
+  }
+  if (recentlyShown()) return;
+  setTimeout(function () {
+    if (Date.now() >= end || recentlyShown() || document.visibilityState === 'hidden' ||
+        location.hash === '#offerte' ||
+        (document.activeElement && document.activeElement.closest('form, input, textarea, select, [contenteditable="true"]'))) return;
+
+    var style = document.createElement('style');
+    style.textContent = [
+      '#dh-prijsactie{position:fixed;z-index:1000;right:24px;bottom:24px;width:min(410px,calc(100% - 32px));max-height:calc(100vh - 48px);overflow:auto;background:var(--bg,#F4EFE6);color:var(--ink,#2A2622);border:1px solid var(--line,#E4DACB);border-top:5px solid var(--green,#2F5D50);border-radius:20px;padding:27px 26px 23px;box-shadow:0 12px 48px #2A262233;line-height:1.5}',
+      '#dh-prijsactie .actie-sluiten{position:absolute;right:11px;top:10px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:inherit;font:26px/1 var(--sans,Arial);cursor:pointer}',
+      '#dh-prijsactie .actie-sluiten:hover{background:var(--bg-alt,#EDE5D7)}',
+      '#dh-prijsactie .eyebrow{display:block;margin:0 44px 10px 0}',
+      '#dh-prijsactie h2{font-size:clamp(25px,4vw,32px);line-height:1.12;margin:0 20px 12px 0}',
+      '#dh-prijsactie p{font-size:15px;margin:0 0 17px}',
+      '#dh-prijsactie .btn{width:100%;padding:0 16px}',
+      '#dh-prijsactie small{display:block;text-align:center;color:var(--muted,#6B5E4F);font-size:12px;margin-top:12px}',
+      '#dh-prijsactie :focus-visible{outline:3px solid var(--green,#2F5D50);outline-offset:3px}',
+      '@media(max-width:700px){#dh-prijsactie{right:12px;bottom:max(86px,calc(76px + env(safe-area-inset-bottom)));width:calc(100% - 24px);max-width:410px;max-height:calc(100dvh - 100px);padding:20px 20px 16px}#dh-prijsactie h2{font-size:26px}}'
+    ].join('');
+    document.head.appendChild(style);
+
+    var box = document.createElement('aside');
+    box.id = 'dh-prijsactie';
+    box.setAttribute('aria-labelledby', 'dh-prijsactie-titel');
+    box.innerHTML = '<button class="actie-sluiten" type="button" aria-label="Prijsactie sluiten">×</button>' +
+      '<span class="eyebrow">Eindejaarsactie 2026</span>' +
+      '<h2 id="dh-prijsactie-titel">In 2027 verhuizen? Zet je prijs dit jaar nog vast.</h2>' +
+      '<p>Vraag nog vóór 1 januari vrijblijvend een offerte aan voor renovlies, glasvlies of sauswerk. Bespreek met ons hoe je de huidige tarieven kunt behouden voor uitvoering in 2027.</p>' +
+      '<a class="btn btn-p" href="/?actie=prijsactie-2026#offerte">Vraag mijn offerte aan</a>' +
+      '<small>Tot en met 31 december 2026</small>';
+    var link = box.querySelector('a');
+    var target = new URL(link.getAttribute('href'), location.origin);
+    var project = params.get('project');
+    var match = location.pathname.match(/^\/nieuwbouw\/([a-z0-9-]+)\/?$/);
+    if (match) project = match[1];
+    if (project && /^[a-z0-9-]{1,80}$/.test(project)) target.searchParams.set('project', project);
+    link.href = target.pathname + target.search + target.hash;
+    function close() {
+      box.remove();
+      style.remove();
+      document.removeEventListener('keydown', onKey);
+      clearTimeout(expireTimer);
+    }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    box.querySelector('button').addEventListener('click', close);
+    link.addEventListener('click', function () { event('prijsactie_klik'); close(); });
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(box);
+    remember();
+    event('prijsactie_getoond');
+    var expireTimer = setTimeout(close, Math.min(end - Date.now(), 2147483647));
+  }, 5000);
+})();
