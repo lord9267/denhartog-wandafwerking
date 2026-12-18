@@ -1,3 +1,8 @@
+(function () {
+  var projects = {"dordts-buiten":{"name":"Dordts Buiten","city":"Dordrecht"},"hofpark-houten":{"name":"Hofpark","city":"Houten"},"eureka-breda":{"name":"Eureka! District","city":"Breda"},"blooming-zwijndrecht":{"name":"Blooming","city":"Zwijndrecht"},"zuydpolder-barendrecht":{"name":"Zuydpolder – Kastanje Erf","city":"Barendrecht"},"timber-rotterdam":{"name":"Timber","city":"Rotterdam"},"the-yard-ii":{"name":"The Yard II","city":"Dordrecht"},"de-hendrik":{"name":"De Hendrik","city":"Dordrecht"},"het-markthuis":{"name":"Het Markthuis","city":"Papendrecht"},"la-vinea":{"name":"La Vinea","city":"Papendrecht"},"passagekwartier":{"name":"Passagekwartier","city":"Zwijndrecht"},"maasterras":{"name":"Maasterras fase 3a","city":"Zwijndrecht"},"kraanspoor":{"name":"Kraanspoor","city":"Hendrik-Ido-Ambacht"},"kloos":{"name":"KLOOS","city":"Alblasserdam"},"waaldijk":{"name":"Waaldijk","city":"Rotterdam"},"walterspark":{"name":"WaltersPark","city":"Rotterdam"},"hofkwartier":{"name":"Hofkwartier","city":"Rotterdam"},"het-bouwershof":{"name":"Het Bouwershof","city":"Rotterdam"},"new-maas":{"name":"New Maas","city":"Rotterdam"},"de-scharnier":{"name":"De Scharnier","city":"Rotterdam"},"post-noord":{"name":"Post Noord","city":"Rotterdam"},"mijnkintbuurt":{"name":"Mijnkintbuurt fase 2","city":"Rotterdam"},"bloom-park":{"name":"Bloom Park","city":"Utrecht"},"de-poortwachter":{"name":"De Poortwachter","city":"Utrecht"},"houtkracht":{"name":"Houtkracht","city":"Utrecht"},"leeuwepoort":{"name":"Leeuwepoort","city":"Utrecht"},"mobius":{"name":"Mobius","city":"Utrecht"},"common-ground":{"name":"Common Ground","city":"Nieuwegein"},"neptunus":{"name":"Neptunus","city":"Maarssen"},"fort-burbank":{"name":"Fort Burbank","city":"Bunnik"},"stadsgeluk":{"name":"Stadsgeluk","city":"Utrecht"},"de-zuster":{"name":"De Zuster","city":"Breda"},"de-burgemeester":{"name":"De Burgemeester","city":"Tilburg"},"loeff":{"name":"LOEFF","city":"Waalwijk"},"koningswei":{"name":"Koningswei","city":"Tilburg"},"zwijsen-ii":{"name":"Zwijsen II","city":"Tilburg"},"vincentius":{"name":"Vincentius","city":"Udenhout"},"de-pieter":{"name":"De Pieter","city":"Tilburg"},"spark":{"name":"SPARK","city":"Eindhoven"},"lightyards":{"name":"Lightyards","city":"Eindhoven"},"olympia-gardens":{"name":"Olympia Gardens","city":"Almere"},"duinhout-fase-2":{"name":"DuinHout fase 2","city":"Almere"},"home-base-the-runner":{"name":"Home Base New Brooklyn – The Runner","city":"Almere"},"de-spiegel":{"name":"De Spiegel","city":"Lelystad"},"duin-en-water-fase-3a":{"name":"Duin en Water fase 3a","city":"Lelystad"},"le-five":{"name":"Le Five","city":"Lelystad"},"havenkwartier-zuyd":{"name":"Havenkwartier Zuyd","city":"Zeewolde"},"marie-en-naut":{"name":"Marie & Naut","city":"Zeewolde"},"de-baak":{"name":"De Baak","city":"Zeewolde"},"in-de-luwte":{"name":"In de Luwte fase 3 en 4","city":"Swifterbant"},"het-stadhuys":{"name":"Het Stadhuys","city":"Emmeloord"},"wonen-aan-de-zuiderkade":{"name":"Wonen aan de Zuiderkade","city":"Emmeloord"}};
+  var matchPath = location.pathname.match(/^\/nieuwbouw\/([^/]+)\/?$/);
+  var candidate = matchPath ? matchPath[1] : new URLSearchParams(location.search).get('project');
+  var activeProject = Object.prototype.hasOwnProperty.call(projects, candidate) ? candidate : '';
 // Den Hartog Wandafwerking — menu en conversiemetingen
 (function () {
   var nav = document.querySelector('.nav');
@@ -32,7 +37,7 @@
       pakket: choice && ['basis','balance','pure','exclusive','glasvlies','sauzen'].includes(choice.value) ? choice.value : 'onbekend',
       woningtype: type && ['appartement','tussenwoning','hoekwoning','twee-onder-een-kap','vrijstaand','anders'].includes(type.value) ? type.value : 'onbekend',
       wandoppervlak_klasse: size,
-      projectcode: known ? code : project && project.value.trim() ? 'overig' : 'onbekend',
+      projectcode: known ? code : project ? (project.value.trim() ? 'overig' : 'onbekend') : activeProject || 'onbekend',
       burenkorting: neighbor && neighbor.checked ? 'ja' : 'nee'
     };
   }
@@ -61,8 +66,13 @@
     var href = a.getAttribute('href') || '';
     if (href.indexOf('tel:') === 0) track('telefoon_klik', 'telefoon');
     else if (href.indexOf('mailto:') === 0) track('email_klik', 'email');
+    else if (a.hasAttribute('data-share-project')) track('project_delen_klik', 'whatsapp');
     else if (href.indexOf('wa.me') !== -1) track('whatsapp_klik', 'whatsapp');
-    else if (href.indexOf('#offerte') !== -1) track('offerte_klik', a.id === 'pcQuote' ? 'prijscalculator' : 'offerte');
+    else if (href.indexOf('#offerte') !== -1) {
+      var details = quoteDetails();
+      if (href.indexOf('buren=1') !== -1) details.burenkorting = 'ja';
+      track('offerte_klik', a.id === 'pcQuote' ? 'prijscalculator' : 'offerte', details);
+    }
   });
   var form = document.querySelector('form[action*="formspree"]');
   if (form) {
@@ -124,10 +134,9 @@
 
 /* Offertecontext: alleen bekende projectcodes, geen persoonsgegevens in URL. */
 (function(){
-  var projects={"dordts-buiten":{"name":"Dordts Buiten","city":"Dordrecht"},"hofpark-houten":{"name":"Hofpark","city":"Houten"},"eureka-breda":{"name":"Eureka! District","city":"Breda"},"blooming-zwijndrecht":{"name":"Blooming","city":"Zwijndrecht"},"zuydpolder-barendrecht":{"name":"Zuydpolder – Kastanje Erf","city":"Barendrecht"},"timber-rotterdam":{"name":"Timber","city":"Rotterdam"},"the-yard-ii":{"name":"The Yard II","city":"Dordrecht"},"de-hendrik":{"name":"De Hendrik","city":"Dordrecht"},"het-markthuis":{"name":"Het Markthuis","city":"Papendrecht"},"la-vinea":{"name":"La Vinea","city":"Papendrecht"},"passagekwartier":{"name":"Passagekwartier","city":"Zwijndrecht"},"maasterras":{"name":"Maasterras fase 3a","city":"Zwijndrecht"},"kraanspoor":{"name":"Kraanspoor","city":"Hendrik-Ido-Ambacht"},"kloos":{"name":"KLOOS","city":"Alblasserdam"},"waaldijk":{"name":"Waaldijk","city":"Rotterdam"},"walterspark":{"name":"WaltersPark","city":"Rotterdam"},"hofkwartier":{"name":"Hofkwartier","city":"Rotterdam"},"het-bouwershof":{"name":"Het Bouwershof","city":"Rotterdam"},"new-maas":{"name":"New Maas","city":"Rotterdam"},"de-scharnier":{"name":"De Scharnier","city":"Rotterdam"},"post-noord":{"name":"Post Noord","city":"Rotterdam"},"mijnkintbuurt":{"name":"Mijnkintbuurt fase 2","city":"Rotterdam"},"bloom-park":{"name":"Bloom Park","city":"Utrecht"},"de-poortwachter":{"name":"De Poortwachter","city":"Utrecht"},"houtkracht":{"name":"Houtkracht","city":"Utrecht"},"leeuwepoort":{"name":"Leeuwepoort","city":"Utrecht"},"mobius":{"name":"Mobius","city":"Utrecht"},"common-ground":{"name":"Common Ground","city":"Nieuwegein"},"neptunus":{"name":"Neptunus","city":"Maarssen"},"fort-burbank":{"name":"Fort Burbank","city":"Bunnik"},"stadsgeluk":{"name":"Stadsgeluk","city":"Utrecht"},"de-zuster":{"name":"De Zuster","city":"Breda"},"de-burgemeester":{"name":"De Burgemeester","city":"Tilburg"},"loeff":{"name":"LOEFF","city":"Waalwijk"},"koningswei":{"name":"Koningswei","city":"Tilburg"},"zwijsen-ii":{"name":"Zwijsen II","city":"Tilburg"},"vincentius":{"name":"Vincentius","city":"Udenhout"},"de-pieter":{"name":"De Pieter","city":"Tilburg"},"spark":{"name":"SPARK","city":"Eindhoven"},"lightyards":{"name":"Lightyards","city":"Eindhoven"}};
+
   var q=new URLSearchParams(location.search);
-  var match=location.pathname.match(/^\/nieuwbouw\/([^/]+)\/?$/);
-  var slug=match?match[1]:q.get('project');
+  var slug=activeProject;
   var p=Object.prototype.hasOwnProperty.call(projects,slug)?projects[slug]:null;
   if(p){
     document.querySelectorAll('a[href]').forEach(function(a){
@@ -169,6 +178,8 @@
   var pack = document.getElementById('f-pakket');
   if (pack && !q.has('pakket') && q.get('dienst') === 'glasvlies') pack.value = 'glasvlies';
   var b=document.getElementById('f-buren');if(b&&q.get('buren')==='1')b.checked=true;
+})();
+
 })();
 
 /* Tijdelijke eindejaarsactie 2026 — vervalt om 00:00 Nederlandse tijd. */
