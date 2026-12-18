@@ -159,7 +159,8 @@
     projectField.addEventListener('input', identifyProject);
   }
   var cities = {'dordrecht':'Dordrecht','zwijndrecht':'Zwijndrecht','gorinchem':'Gorinchem',
-    'ridderkerk':'Ridderkerk','rotterdam':'Rotterdam','gouda':'Gouda','den-haag':'Den Haag'};
+    'ridderkerk':'Ridderkerk','rotterdam':'Rotterdam','gouda':'Gouda','den-haag':'Den Haag',
+    'almere':'Almere','lelystad':'Lelystad','zeewolde':'Zeewolde','dronten':'Dronten','emmeloord':'Emmeloord'};
   var city = q.get('regio');
   var placeField = document.getElementById('f-plaats');
   if (!p && placeField && !placeField.value && Object.prototype.hasOwnProperty.call(cities,city)) {
