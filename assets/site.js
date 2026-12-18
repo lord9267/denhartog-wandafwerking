@@ -176,8 +176,8 @@
     box.setAttribute('aria-labelledby', 'dh-prijsactie-titel');
     box.innerHTML = '<button class="actie-sluiten" type="button" aria-label="Prijsactie sluiten">×</button>' +
       '<span class="eyebrow">Eindejaarsactie 2026</span>' +
-      '<h2 id="dh-prijsactie-titel">In 2027 verhuizen? Zet je prijs dit jaar nog vast.</h2>' +
-      '<p>Vraag vrijblijvend een offerte aan voor renovlies, glasvlies of sauswerk. Geef uiterlijk 31 december 2026 akkoord op je offerte en behoud de tarieven van 2026, ook als wij het werk in 2027 uitvoeren.</p>' +
+      '<h2 id="dh-prijsactie-titel">In 2027 verhuizen? Bespaar tot € 4 per m².</h2>' +
+      '<p>Vraag vrijblijvend een offerte aan voor je sfeerpakket. Geef uiterlijk 31 december 2026 akkoord op je offerte en behoud de tarieven van 2026, ook als wij het werk in 2027 uitvoeren.</p>' +
       '<a class="btn btn-p" href="/?actie=prijsactie-2026#offerte">Vraag mijn offerte aan</a>' +
       '<small>Akkoord op je offerte vóór 1 januari 2027</small>';
     var link = box.querySelector('a');
@@ -203,3 +203,6 @@
     var expireTimer = setTimeout(close, Math.min(end - Date.now(), 2147483647));
   }, 5000);
 })();
+
+/* Verwijder de verlopen campagne ook uit lang geopende pagina's. */
+(function(){var end=Date.parse('2027-01-01T00:00:00+01:00');function expire(){if(Date.now()>=end)document.querySelectorAll('.dh-campaign').forEach(function(e){e.hidden=true;});}expire();if(Date.now()<end)setTimeout(expire,Math.min(end-Date.now(),2147483647));})();
