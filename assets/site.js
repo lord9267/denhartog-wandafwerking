@@ -36,7 +36,7 @@
     var route = new URLSearchParams(location.search).get('advies');
     var place = document.getElementById('f-plaats');
     var cityKey = place && place.value.trim().toLowerCase().replace(/\s+/g,'-');
-    var market = {'dordrecht':'drechtsteden','zwijndrecht':'drechtsteden','papendrecht':'drechtsteden','sliedrecht':'drechtsteden','hendrik-ido-ambacht':'drechtsteden','alblasserdam':'drechtsteden','rotterdam':'rotterdam','barendrecht':'rotterdam','ridderkerk':'rotterdam','utrecht':'utrecht','nieuwegein':'utrecht','houten':'utrecht','breda':'breda','almere':'flevoland','lelystad':'flevoland','dronten':'flevoland','zeewolde':'flevoland','emmeloord':'flevoland'};
+    var market = {'den-haag':'haaglanden','delft':'haaglanden','zoetermeer':'haaglanden','hilversum':'gooi','huizen':'gooi','leiden':'leiden','gorinchem':'gorinchem','gouda':'gouda','amersfoort':'utrecht','ijsselstein':'utrecht','woerden':'utrecht','nijkerk':'nijkerk','dordrecht':'drechtsteden','zwijndrecht':'drechtsteden','papendrecht':'drechtsteden','sliedrecht':'drechtsteden','hendrik-ido-ambacht':'drechtsteden','alblasserdam':'drechtsteden','rotterdam':'rotterdam','barendrecht':'rotterdam','ridderkerk':'rotterdam','utrecht':'utrecht','nieuwegein':'utrecht','houten':'utrecht','breda':'breda','almere':'flevoland','lelystad':'flevoland','dronten':'flevoland','zeewolde':'flevoland','emmeloord':'flevoland'};
     return {
       offerte_route: ['team','keuze','prijs','oplevering','calculator'].includes(route) ? route : 'overig',
       werkregio: cityKey && Object.prototype.hasOwnProperty.call(market,cityKey) ? market[cityKey] : 'overig',
@@ -182,9 +182,7 @@
     identifyProject();
     projectField.addEventListener('input', identifyProject);
   }
-  var cities = {'dordrecht':'Dordrecht','zwijndrecht':'Zwijndrecht','gorinchem':'Gorinchem',
-    'ridderkerk':'Ridderkerk','rotterdam':'Rotterdam','gouda':'Gouda','den-haag':'Den Haag',
-    'almere':'Almere','lelystad':'Lelystad','zeewolde':'Zeewolde','dronten':'Dronten','emmeloord':'Emmeloord'};
+  var cities = {"almere": "Almere", "lelystad": "Lelystad", "dronten": "Dronten", "zeewolde": "Zeewolde", "emmeloord": "Emmeloord", "huizen": "Huizen", "hilversum": "Hilversum", "nijkerk": "Nijkerk", "amersfoort": "Amersfoort", "houten": "Houten", "nieuwegein": "Nieuwegein", "ijsselstein": "IJsselstein", "woerden": "Woerden", "utrecht": "Utrecht", "dordrecht": "Dordrecht", "rotterdam": "Rotterdam", "den-haag": "Den Haag", "breda": "Breda", "leiden": "Leiden", "delft": "Delft", "gouda": "Gouda", "zoetermeer": "Zoetermeer", "gorinchem": "Gorinchem", "alblasserdam": "Alblasserdam", "papendrecht": "Papendrecht", "sliedrecht": "Sliedrecht", "zwijndrecht": "Zwijndrecht", "barendrecht": "Barendrecht", "hendrik-ido-ambacht": "Hendrik-Ido-Ambacht", "ridderkerk": "Ridderkerk"};
   var city = q.get('regio');
   var placeField = document.getElementById('f-plaats');
   if (!p && placeField && !placeField.value && Object.prototype.hasOwnProperty.call(cities,city)) {
