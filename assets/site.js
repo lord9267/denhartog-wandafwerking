@@ -15,10 +15,45 @@
     });
   }
 
-  function track(name, label) {
-    if (typeof gtag === 'function') {
-      gtag('event', name, { event_category: 'conversie', event_label: label });
+  // Only fixed categories. Never pass free text, form data or URLs to Analytics.
+  function quoteDetails() {
+    var area = document.getElementById('f-m2') || document.getElementById('pcM2');
+    var meters = Number(area && area.value);
+    var size = !(meters > 0 && meters <= 3000) ? 'onbekend' :
+      meters < 100 ? 'onder_100' : meters < 200 ? '100_199' :
+      meters < 300 ? '200_299' : '300_plus';
+    var choice = document.getElementById('f-pakket') || document.querySelector('input[name="pk"]:checked');
+    var type = document.getElementById('f-woning');
+    var project = document.getElementById('f-project');
+    var code = project && project.dataset.projectCode;
+    var known = code && project.value === project.dataset.projectName && /^[a-z0-9-]{1,60}$/.test(code);
+    var neighbor = document.getElementById('f-buren') || document.getElementById('pcBuren');
+    return {
+      pakket: choice && ['basis','balance','pure','exclusive','glasvlies','sauzen'].includes(choice.value) ? choice.value : 'onbekend',
+      woningtype: type && ['appartement','tussenwoning','hoekwoning','twee-onder-een-kap','vrijstaand','anders'].includes(type.value) ? type.value : 'onbekend',
+      wandoppervlak_klasse: size,
+      projectcode: known ? code : project && project.value.trim() ? 'overig' : 'onbekend',
+      burenkorting: neighbor && neighbor.checked ? 'ja' : 'nee'
+    };
+  }
+  function track(name, label, details) {
+    try {
+      if (typeof gtag === 'function' && location.hostname === 'denhartog-wandafwerking.nl') {
+        gtag('event', name, Object.assign({event_category: 'conversie', event_label: label}, details || quoteDetails()));
+      }
+    } catch (error) { /* Metingen mogen het contact nooit blokkeren. */ }
+  }
+  var calcArea = document.getElementById('pcM2');
+  if (calcArea) {
+    var measured = false;
+    function recordPrice() {
+      if (!measured && Number(calcArea.value) >= 100 && Number(calcArea.value) <= 3000) {
+        measured = true;
+        track('prijs_berekend', 'prijscalculator');
+      }
     }
+    calcArea.addEventListener('change', recordPrice);
+    recordPrice();
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a');
@@ -27,7 +62,7 @@
     if (href.indexOf('tel:') === 0) track('telefoon_klik', 'telefoon');
     else if (href.indexOf('mailto:') === 0) track('email_klik', 'email');
     else if (href.indexOf('wa.me') !== -1) track('whatsapp_klik', 'whatsapp');
-    else if (href.indexOf('#offerte') !== -1) track('offerte_klik', a.textContent.trim());
+    else if (href.indexOf('#offerte') !== -1) track('offerte_klik', a.id === 'pcQuote' ? 'prijscalculator' : 'offerte');
   });
   var form = document.querySelector('form[action*="formspree"]');
   if (form) {
@@ -41,6 +76,8 @@
         form.addEventListener('submit', async function (event) {
           event.preventDefault();
           if (pending) return;
+          var details = {};
+          try { details = quoteDetails(); } catch (ignore) {}
           pending = true;
           submit.disabled = true;
           form.setAttribute('aria-busy', 'true');
@@ -62,11 +99,7 @@
             }
             status.textContent = 'Bedankt! Je offerteaanvraag is ontvangen. We nemen zo snel mogelijk contact met je op.';
             form.reset();
-            try {
-              if (typeof gtag === 'function' && location.hostname === 'denhartog-wandafwerking.nl') {
-                gtag('event', 'offerte_ontvangen', { event_category: 'conversie', event_label: 'formspree_bevestigd' });
-              }
-            } catch (analyticsError) { /* analytics must never affect submission */ }
+            track('offerte_ontvangen', 'formspree_bevestigd', details);
           } catch (error) {
             status.textContent = 'We konden de ontvangst niet bevestigen. Je gegevens blijven staan. Neem via WhatsApp contact op voordat je opnieuw verzendt.';
           } finally {
@@ -111,6 +144,29 @@
     if(field&&!field.value)field.value=p.name;
     if(place&&!place.value)place.value=p.city;
   }
+  // A project code is valid only when it matches the selected public project.
+  var projectField = document.getElementById('f-project');
+  if (projectField) {
+    function identifyProject() {
+      var name = projectField.value.trim().toLowerCase();
+      var key = Object.keys(projects).find(function (key) {
+        return projects[key].name.toLowerCase() === name;
+      });
+      projectField.dataset.projectCode = key || '';
+      projectField.dataset.projectName = key ? projectField.value : '';
+    }
+    identifyProject();
+    projectField.addEventListener('input', identifyProject);
+  }
+  var cities = {'dordrecht':'Dordrecht','zwijndrecht':'Zwijndrecht','gorinchem':'Gorinchem',
+    'ridderkerk':'Ridderkerk','rotterdam':'Rotterdam','gouda':'Gouda','den-haag':'Den Haag'};
+  var city = q.get('regio');
+  var placeField = document.getElementById('f-plaats');
+  if (!p && placeField && !placeField.value && Object.prototype.hasOwnProperty.call(cities,city)) {
+    placeField.value = cities[city];
+  }
+  var pack = document.getElementById('f-pakket');
+  if (pack && !q.has('pakket') && q.get('dienst') === 'glasvlies') pack.value = 'glasvlies';
   var b=document.getElementById('f-buren');if(b&&q.get('buren')==='1')b.checked=true;
 })();
 
