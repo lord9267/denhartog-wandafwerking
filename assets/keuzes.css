@@ -1,0 +1,28 @@
+#projectzoeker, .quote form, #offerte, #vakmanschap, #offerteadvies {scroll-margin-top:100px}
+#projectzoeker [hidden],.quote form [hidden]{display:none!important}
+.zoekfilters{display:grid;grid-template-columns:1.55fr 1fr 1fr 1fr;gap:14px}
+.zoekfilters .field,.quote .field,.quote form,.quote>div,.zoekfilters select,.quote input,.quote select{min-width:0;max-width:100%}
+.zoekkop,.zoekstand,.aan-acties,.aan-label{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.zoekstand button,.aan-terug{border:0;background:none;color:var(--green-dark);text-decoration:underline;font:inherit;cursor:pointer;min-height:44px}
+.zoekstand button:disabled{opacity:.55;cursor:default}
+.zoeklink,.aan-info{padding:16px 20px;background:var(--green-soft);color:var(--green-dark);border-radius:14px;overflow-wrap:anywhere}
+.zoeklink a,.zoekkaart a:not(.btn),.vaklink{color:var(--green-dark);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.zoekkaart .btns{margin-top:auto;gap:16px}
+.zoekkaart h3{overflow-wrap:anywhere}
+.zoekkaart .btn{min-height:46px;padding:8px 18px}
+.zoekkaart .eyebrow{letter-spacing:.08em}
+.aan-kop h3{font-size:clamp(23px,3vw,30px);margin:0}
+.aan-kop progress{width:100%;height:8px;border:0;background:var(--bg-alt);border-radius:12px;overflow:hidden;accent-color:var(--green)}
+.aan-kop progress::-webkit-progress-bar{background:var(--bg-alt)}
+.aan-kop progress::-webkit-progress-value{background:var(--green)}
+.aan-kop progress::-moz-progress-bar{background:var(--green)}
+.aan-label span{color:var(--green);font-weight:600;font-size:14px}
+.aan-acties .btn{flex:1;white-space:normal;padding:12px 16px;cursor:pointer}
+.quote form p{font-size:15px;line-height:1.5}
+.aan-info span{display:block}
+.aan-info span+span{margin-top:5px}
+.quote form .form-note:empty{display:none}
+.quote form .btn-c{background:var(--clay-dark)}
+.quote form [data-step]{gap:14px}
+@media(max-width:980px){.zoekfilters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.zoekfilters .field:first-child,.zoekfilters .field:last-child{grid-column:1/-1}.zoekfilters .field select{padding-inline:7px}.quote{padding:12px;grid-template-columns:minmax(0,1fr)}.quote>div{padding:14px}.quote form{padding:18px}.aan-acties .btn{flex-basis:100%}.aan-terug{order:2}.zoekkaart .btns{justify-content:space-between}.quote form input[type=file]{font-size:14px}.quote form input[type=date],.quote form input[type=month]{display:block;min-width:0;appearance:none}.quote:has(form:target) form{order:-1}}
