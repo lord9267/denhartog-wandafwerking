@@ -29,6 +29,14 @@
     const descriptions = {basis:'Renovlies en sauswerk in één kleur',balance:'Renovlies en sauswerk in twee kleuren',exclusive:'Renovlies en sauswerk in drie of meer kleuren',pure:'Alleen renovlies, je schildert zelf'};
     by('aan-keuze').textContent = descriptions[pack.value] || (pack.selectedIndex===0 ? 'Wij helpen je kiezen.' : pack.selectedOptions[0].textContent);
     const m = by('f-m2').value;
+    const rates2027 = {pure:'12,00',basis:'16,50',balance:'19,50',exclusive:'23,00'};
+    const rate = rates2027[pack.value];
+    const current = Date.now() < Date.parse('2027-01-01T00:00:00+01:00');
+    const note = rate && current ? 'Bij akkoord uiterlijk 31 december 2026 geldt het tarief van 2026, ook bij uitvoering in 2027. Vanaf 1 januari 2027 geldt € '+rate+' per m². Beide tarieven zijn inclusief btw.' : '';
+    for (const id of ['aan-tarief','aan-tarief-keuze']) {
+      by(id).textContent=note;
+      by(id).hidden=!note;
+    }
     const when = mode.value==='maand' && month.value ? month.value.split('-').reverse().join('-') : mode.value==='datum' && date.value ? date.value.split('-').reverse().join('-') : 'Planning in overleg';
     by('aan-info').textContent = [kind.value,renovation?'':project.value,place.value,when].filter(Boolean).join(' · ');
     by('aan-pakket').textContent = [pack.selectedIndex===0?'Pakket in overleg':pack.selectedOptions[0].textContent,m?m+' m² wand':'',by('f-buren').checked?'Samen met buren':''].filter(Boolean).join(' · ');
@@ -56,6 +64,8 @@
     start();show(step+1,true);log(['woning','afwerking','contact'][step]);
   }
   if (missing || project.value) kind.value='Nieuwbouw';
+  if (date.value) mode.value='datum';
+  else if(month.value) mode.value='maand';
   if (demo) {
     by('aan-demo').hidden=false;
     send.textContent='Aanvraag testen';
