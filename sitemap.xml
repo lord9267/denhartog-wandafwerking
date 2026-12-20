@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://denhartog-wandafwerking.nl/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -14,7 +14,7 @@
   </url>
   <url>
     <loc>https://denhartog-wandafwerking.nl/prijscalculator/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -74,7 +74,7 @@
   </url>
   <url>
     <loc>https://denhartog-wandafwerking.nl/renovlies-rotterdam/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -86,13 +86,13 @@
   </url>
   <url>
     <loc>https://denhartog-wandafwerking.nl/renovlies-breda/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://denhartog-wandafwerking.nl/renovlies-dordrecht/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -164,13 +164,13 @@
   </url>
   <url>
     <loc>https://denhartog-wandafwerking.nl/renovlies-papendrecht/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://denhartog-wandafwerking.nl/renovlies-sliedrecht/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -296,7 +296,7 @@
   </url>
   <url>
     <loc>https://denhartog-wandafwerking.nl/renovlies-almere/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -344,7 +344,7 @@
   </url>
   <url>
     <loc>https://denhartog-wandafwerking.nl/renovlies-barendrecht/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -362,7 +362,7 @@
   </url>
   <url>
     <loc>https://denhartog-wandafwerking.nl/nieuwbouw/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url><loc>https://denhartog-wandafwerking.nl/nieuwbouw/dordts-buiten/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://denhartog-wandafwerking.nl/nieuwbouw/hofpark-houten/</loc><lastmod>2026-12-19</lastmod></url>
@@ -509,4 +509,14 @@
     <loc>https://denhartog-wandafwerking.nl/blog/waarom-150-grams-renovlies/</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
+  <url><loc>https://denhartog-wandafwerking.nl/nieuwbouw/de-boeg-dordrecht/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://denhartog-wandafwerking.nl/nieuwbouw/merwestate-papendrecht/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://denhartog-wandafwerking.nl/nieuwbouw/serenade-sliedrecht/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://denhartog-wandafwerking.nl/nieuwbouw/hof-van-barendrecht/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://denhartog-wandafwerking.nl/nieuwbouw/de-egelantier-papendrecht/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://denhartog-wandafwerking.nl/nieuwbouw/the-modernist-rotterdam/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://denhartog-wandafwerking.nl/nieuwbouw/het-hoofdkwartier-rotterdam/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://denhartog-wandafwerking.nl/nieuwbouw/heiveldhoef-breda/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://denhartog-wandafwerking.nl/nieuwbouw/parktuin-waddinxveen/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://denhartog-wandafwerking.nl/nieuwbouw/new-joymere-almere/</loc><lastmod>2026-12-20</lastmod></url>
 </urlset>
