@@ -50,6 +50,7 @@
   .hero .btns .btn{font-size:16px;min-height:48px}
   .hero .lead{font-size:16px;line-height:1.52}
   .hero-text{gap:14px}
+  .beloftes li:last-child{font-size:13px}
   .hero-text .eyebrow{font-size:11px;letter-spacing:.08em}
   .beloftes{font-size:14px;gap:2px 14px}
   .hero-badge{padding:10px 12px;gap:8px;max-width:calc(100% - 24px)}
@@ -60,7 +61,7 @@
   .plan-num strong,.plan-num span{font-size:12px;overflow-wrap:anywhere}
   .praktijk figcaption{font-size:13px}
   .mbar .btn{font-size:14px;gap:6px;padding-inline:5px}
-  .quote:has(form:focus-within) ~ .mbar,body:has(#offerte:focus-within) .mbar{display:none}
+  body:has(#offerte:focus-within) .mbar{display:none}
 }
 @media(max-width:360px){.hero h1{font-size:32px}.mbar .btn svg{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
