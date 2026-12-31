@@ -1,0 +1,21 @@
+/* Rekenvoorbeeld bij de aanvraag */
+.page-hero .wrap {align-items:center}
+.page-hero .dh-request {gap:12px}
+.dh-rekensom {padding-bottom:14px;border-bottom:1px solid var(--line);display:grid;gap:4px}
+.dh-rekensom .eyebrow {color:var(--clay-dark)}
+.dh-rekensom strong {font:500 clamp(26px,2.4vw,32px)/1.2 var(--serif);color:var(--green-dark)}
+.dh-rekensom small {color:var(--muted);font-size:15px}
+.dh-request .more {font-weight:600;text-align:center}
+.dh-weken {margin-top:12px;padding:clamp(18px,3vw,32px);border-radius:var(--radius);background:var(--green-soft)}
+.dh-weken dl {margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.dh-weken dt {font-weight:600}
+.dh-weken dd {margin:3px 0 0;font:500 24px/1.2 var(--serif);color:var(--green-dark)}
+.dh-weken a {text-decoration:underline;text-underline-offset:3px}
+@media (max-width:700px){
+  .page-hero {padding-top:24px}
+  .page-hero .wrap {gap:20px}
+  .page-hero .dh-request {padding:18px}
+  .dh-weken dl {grid-template-columns:1fr;gap:10px}
+  .dh-weken dl div {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px}
+  .dh-weken dd {font-size:19px}
+}

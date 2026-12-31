@@ -23,7 +23,7 @@
   // Only fixed categories. Never pass free text, form data or URLs to Analytics.
   function quoteDetails(linkCity) {
     var area = document.getElementById('f-m2') || document.getElementById('pcM2');
-    var meters = Number(area && area.value);
+    var meters = Number(area && !area.disabled && area.value);
     var size = !(meters > 0 && meters <= 3000) ? 'onbekend' :
       meters < 100 ? 'onder_100' : meters < 200 ? '100_199' :
       meters < 300 ? '200_299' : '300_plus';
@@ -33,7 +33,9 @@
     var code = project && project.dataset.projectCode;
     var known = code && project.value === project.dataset.projectName && /^[a-z0-9-]{1,60}$/.test(code);
     var neighbor = document.getElementById('f-buren') || document.getElementById('pcBuren');
-    var route = new URLSearchParams(location.search).get('advies');
+    var params = new URLSearchParams(location.search);
+    var route = params.get('berekend') === '1' ? 'calculator' : params.get('advies');
+    var part = document.getElementById('f-sausdeel');
     var place = document.getElementById('f-plaats');
     var cityKey = linkCity || (place && place.value.trim().toLowerCase().replace(/\s+/g,'-'));
     var market = {'den-haag':'haaglanden','delft':'haaglanden','zoetermeer':'haaglanden','hilversum':'gooi','huizen':'gooi','leiden':'leiden','gorinchem':'gorinchem','gouda':'gouda','amersfoort':'utrecht','ijsselstein':'utrecht','woerden':'utrecht','nijkerk':'nijkerk','dordrecht':'drechtsteden','zwijndrecht':'drechtsteden','papendrecht':'drechtsteden','sliedrecht':'drechtsteden','hendrik-ido-ambacht':'drechtsteden','alblasserdam':'drechtsteden','rotterdam':'rotterdam','barendrecht':'rotterdam','ridderkerk':'rotterdam','utrecht':'utrecht','nieuwegein':'utrecht','houten':'utrecht','breda':'breda','almere':'flevoland','lelystad':'flevoland','dronten':'flevoland','zeewolde':'flevoland','emmeloord':'flevoland'};
@@ -43,6 +45,7 @@
       pakket: choice && ['basis','balance','pure','exclusive','glasvlies','sauzen'].includes(choice.value) ? choice.value : 'onbekend',
       woningtype: type && ['appartement','tussenwoning','hoekwoning','twee-onder-een-kap','vrijstaand','anders'].includes(type.value) ? type.value : 'onbekend',
       wandoppervlak_klasse: size,
+      sausdeel: part && !part.disabled && ['wanden','plafonds','beide'].includes(part.value) ? part.value : 'onbekend',
       projectcode: project && project.disabled ? 'onbekend' : known ? code : project ? (project.value.trim() ? 'overig' : 'onbekend') : activeProject || 'onbekend',
       burenkorting: neighbor && neighbor.checked ? 'ja' : 'nee'
     };
@@ -54,6 +57,47 @@
       }
     } catch (error) { /* Metingen mogen het contact nooit blokkeren. */ }
   }
+  // Per tab en per bezoek. Sla uitsluitend vaste stapcodes en het laatste tijdstip op.
+  var stepLabels = ['woning','afwerking','contact','snel','calculator'];
+  var visit = {last:0, steps:[]};
+  var storageKey = 'dh-offertestappen-v1';
+  window.dhStep = function (label) {
+    if (location.hostname !== 'denhartog-wandafwerking.nl' || stepLabels.indexOf(label) < 0) return;
+    var now = Date.now();
+    try {
+      var lastVisit = JSON.parse(sessionStorage.getItem(storageKey));
+      if (lastVisit && Array.isArray(lastVisit.steps)) visit = lastVisit;
+    } catch (ignore) {}
+    if (!(now - visit.last < 1800000)) visit.steps = [];
+    var first = visit.steps.indexOf(label) < 0;
+    visit.last = now;
+    if (first) visit.steps.push(label);
+    try {sessionStorage.setItem(storageKey, JSON.stringify(visit));} catch (ignore) {}
+    if (!first) return;
+    track('offerte_stap', label);
+    track('offerte_' + label, label);
+  };
+  function problem(reason) {
+    track('offerte_fout',reason,{foutsoort:reason});
+    track('offerte_fout_' + reason,reason,{foutsoort:reason});
+  }
+  document.querySelectorAll('button[data-bron]').forEach(function (button) {
+    var code = button.dataset.bron;
+    var urls = {meetstaat:'/voorbeeld-meetstaat/', checklist:'/blog/eerst-vloer-of-wanden/#checklist'};
+    if (!Object.prototype.hasOwnProperty.call(urls,code)) return;
+    button.hidden = false;
+    button.addEventListener('click',async function () {
+      var url = 'https://denhartog-wandafwerking.nl' + urls[code];
+      var status = button.nextElementSibling;
+      try {
+        await navigator.clipboard.writeText(url);
+        status.textContent = 'Link gekopieerd.';
+        track('bron_gekopieerd', code);
+      } catch (e) {
+        status.textContent = 'Kopieer deze link zelf: ' + url;
+      }
+    });
+  });
   var calcArea = document.getElementById('pcM2');
   if (calcArea) {
     var measured = false;
@@ -74,6 +118,7 @@
       var pick = new URL(a.href,location.href).searchParams.get('pakket');
       if (['pure','basis','balance','exclusive'].includes(pick)) track('pakket_bekeken','keuzehulp',{pakket:pick});
     }
+    if (href.indexOf('/voorbeeld-meetstaat/') === 0) track('meetstaat_klik','voorbeeld');
     if (href.indexOf('tel:') === 0) track('telefoon_klik', 'telefoon');
     else if (href.indexOf('mailto:') === 0) track('email_klik', 'email');
     else if (a.hasAttribute('data-share-project')) track('project_delen_klik', 'whatsapp');
@@ -91,6 +136,12 @@
   });
   var form = document.querySelector('form[action*="formspree"]');
   if (form) {
+    var invalidLogged = false;
+    form.addEventListener('invalid',function () {
+      if (!invalidLogged) problem('invoer');
+      invalidLogged = true;
+      setTimeout(function () {invalidLogged=false;},0);
+    },true);
     // Only a confirmed Formspree response counts as an accepted quote request.
     // Keep the native POST available when JavaScript/fetch is unavailable.
     if (typeof fetch === 'function' && typeof FormData === 'function') {
@@ -101,9 +152,11 @@
         form.addEventListener('submit', async function (event) {
           event.preventDefault();
           if (pending) return;
+          if (location.hostname.startsWith('deploy-preview-') && location.hostname.endsWith('.netlify.app')) return;
           var details = {};
           try { details = quoteDetails(); } catch (ignore) {}
           pending = true;
+          track('offerte_verzendpoging','formulier',details);
           submit.disabled = true;
           form.setAttribute('aria-busy', 'true');
           status.textContent = 'Je aanvraag wordt verzonden…';
@@ -114,11 +167,13 @@
               headers: { Accept: 'application/json' }
             });
             if (!response.ok) {
+              problem('server');
               status.textContent = 'Je aanvraag kon niet worden bevestigd. Je gegevens blijven staan. Controleer je gegevens of neem contact op via WhatsApp.';
               return;
             }
-            var result = await response.json();
-            if (result.ok !== true) {
+            var result = await response.json().catch(function(){ return null; });
+            if (!result || result.ok !== true) {
+              problem('onbevestigd');
               status.textContent = 'De ontvangst is niet bevestigd. Neem contact op via WhatsApp voordat je opnieuw verzendt.';
               return;
             }
@@ -126,6 +181,7 @@
             form.reset();
             track('offerte_ontvangen', 'formspree_bevestigd', details);
           } catch (error) {
+            problem('netwerk');
             status.textContent = 'We konden de ontvangst niet bevestigen. Je gegevens blijven staan. Neem via WhatsApp contact op voordat je opnieuw verzendt.';
           } finally {
             pending = false;
@@ -139,6 +195,7 @@
     if (file) {
       file.addEventListener('change', function () {
         if (this.files && this.files[0] && this.files[0].size > 10 * 1024 * 1024) {
+          problem('bestand');
           alert('Dit bestand is groter dan 10 MB. Stuur je plattegrond dan liever via WhatsApp.');
           this.value = '';
         }
@@ -211,7 +268,7 @@
   }
   if (Date.now() >= end || params.get('actie') === campaign ||
       location.hash === '#offerte' ||
-      /^\/(privacybeleid|algemene-voorwaarden)(\/|$)/.test(location.pathname)) return;
+      /^\/(privacybeleid|algemene-voorwaarden|voorbeeld-meetstaat)(\/|$)/.test(location.pathname)) return;
 
   function recentlyShown() {
     try {
@@ -231,10 +288,10 @@
       }
     } catch (e) {}
   }
-  if (recentlyShown()) return;
+  if (recentlyShown() || (window.matchMedia && window.matchMedia('(max-width: 700px)').matches)) return;
   setTimeout(function () {
     if (Date.now() >= end || recentlyShown() || document.visibilityState === 'hidden' ||
-        location.hash === '#offerte' ||
+        location.hash === '#offerte' || (quoteForm && quoteForm.getBoundingClientRect().top < window.innerHeight) ||
         (document.activeElement && document.activeElement.closest('form, input, textarea, select, [contenteditable="true"]'))) return;
 
     var style = document.createElement('style');

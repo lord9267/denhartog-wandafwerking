@@ -416,10 +416,10 @@
   <url><loc>https://denhartog-wandafwerking.nl/renovlies-noord-brabant/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://denhartog-wandafwerking.nl/blog/kosten-nieuwbouwwoning-afwerken/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://denhartog-wandafwerking.nl/blog/wandafwerkingspakket-kiezen/</loc><lastmod>2026-12-19</lastmod></url>
-  <url><loc>https://denhartog-wandafwerking.nl/blog/wandoppervlak-berekenen/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://denhartog-wandafwerking.nl/blog/wandoppervlak-berekenen/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://denhartog-wandafwerking.nl/blog/renovlies-offerte-vergelijken/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://denhartog-wandafwerking.nl/blog/nieuwbouw-wandafwerking-plannen/</loc><lastmod>2026-12-19</lastmod></url>
-  <url><loc>https://denhartog-wandafwerking.nl/blog/eerst-vloer-of-wanden/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://denhartog-wandafwerking.nl/blog/eerst-vloer-of-wanden/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://denhartog-wandafwerking.nl/blog/renovlies-onderhouden-overschilderen/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://denhartog-wandafwerking.nl/blog/renovlies-over-oud-behang-en-structuurmuur/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://denhartog-wandafwerking.nl/blog/renovlies-naden-luchtbellen/</loc><lastmod>2026-12-19</lastmod></url>
@@ -533,4 +533,10 @@
   <url><loc>https://denhartog-wandafwerking.nl/nieuwbouw/nomi-utrecht/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://denhartog-wandafwerking.nl/nieuwbouw/wildgroei-utrecht/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://denhartog-wandafwerking.nl/opleveringen-2027-2028/</loc><lastmod>2026-12-20</lastmod></url>
+  <url>
+    <loc>https://denhartog-wandafwerking.nl/voorbeeld-meetstaat/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>
