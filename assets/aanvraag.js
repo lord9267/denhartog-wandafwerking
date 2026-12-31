@@ -25,8 +25,9 @@
     
     date.closest('.field').hidden = date.disabled = mode.value !== 'datum';
     month.closest('.field').hidden = month.disabled = mode.value !== 'maand';
-    by('aan-advies').textContent = renovation ? 'Stuur eventueel een foto van de huidige wand mee. Dan kunnen we de voorbereiding beter inschatten.' : 'Weet je het wandoppervlak nog niet? Laat het veld leeg en stuur eventueel je plattegrond mee.';
-    const descriptions = {basis:'Renovlies en sauswerk in één kleur',balance:'Renovlies en sauswerk in twee kleuren',exclusive:'Renovlies en sauswerk in drie of meer kleuren',pure:'Alleen renovlies, je schildert zelf'};
+    by('aan-advies').textContent = pack.value === 'sauzen' ?
+      'Vul hier alleen de wandmeters in. Voor uitsluitend een plafond laat je dit leeg en zet je de plafondmaten bij Opmerkingen.' : renovation ? 'Stuur eventueel een foto van de huidige wand mee. Dan kunnen we de voorbereiding beter inschatten.' : 'Weet je het wandoppervlak nog niet? Laat het veld leeg en stuur eventueel je plattegrond mee.';
+    const descriptions = {sauzen:'Wanden of plafonds laten sauzen op maat. Stuur per ruimte de maten, kleuren en een foto mee.',glasvlies:'Glasvlies op maat. Geef de ruimtes en de staat van de ondergrond door.',basis:'Renovlies en sauswerk in één kleur',balance:'Renovlies en sauswerk in twee kleuren',exclusive:'Renovlies en sauswerk in drie of meer kleuren',pure:'Alleen renovlies, je schildert zelf'};
     by('aan-keuze').textContent = descriptions[pack.value] || (pack.selectedIndex===0 ? 'Wij helpen je kiezen.' : pack.selectedOptions[0].textContent);
     const m = by('f-m2').value;
     const rates2027 = {pure:'12,00',basis:'16,50',balance:'19,50',exclusive:'23,00'};

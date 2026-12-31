@@ -1,0 +1,13 @@
+/* Keuzehulp voor diensten en werkgebieden */
+.dh-choices,.dh-work{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,36px)}
+.dh-work{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:center}
+.dh-work figure{margin:0}
+.dh-work img{width:100%;height:auto;max-height:480px;aspect-ratio:5/4;object-fit:cover;border-radius:var(--radius);display:block}
+.dh-work figcaption{margin-top:10px;font-size:15px}
+.dh-choices .card,.dh-request{border:1px solid var(--line);min-width:0}
+.dh-choices .more{margin-top:auto}
+.dh-choices h3,.dh-work h2,.dh-request .btn,.dh-choices a.more,.dh-work a.more,.dh-request a.more{overflow-wrap:anywhere;white-space:normal}
+.dh-work .more,.dh-choices .more{align-self:flex-start;display:inline}
+.dh-choices p,.dh-work p{font-size:17px;color:var(--ink-2)}
+main [id]{scroll-margin-top:110px}
+@media(max-width:860px){.dh-work,.dh-choices{grid-template-columns:minmax(0,1fr)}.dh-work img{max-height:390px}.page-hero .wrap{grid-template-columns:minmax(0,1fr)}.page-hero h1{overflow-wrap:anywhere;hyphens:auto}}

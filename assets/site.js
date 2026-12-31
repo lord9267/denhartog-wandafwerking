@@ -21,7 +21,7 @@
   }
 
   // Only fixed categories. Never pass free text, form data or URLs to Analytics.
-  function quoteDetails() {
+  function quoteDetails(linkCity) {
     var area = document.getElementById('f-m2') || document.getElementById('pcM2');
     var meters = Number(area && area.value);
     var size = !(meters > 0 && meters <= 3000) ? 'onbekend' :
@@ -35,7 +35,7 @@
     var neighbor = document.getElementById('f-buren') || document.getElementById('pcBuren');
     var route = new URLSearchParams(location.search).get('advies');
     var place = document.getElementById('f-plaats');
-    var cityKey = place && place.value.trim().toLowerCase().replace(/\s+/g,'-');
+    var cityKey = linkCity || (place && place.value.trim().toLowerCase().replace(/\s+/g,'-'));
     var market = {'den-haag':'haaglanden','delft':'haaglanden','zoetermeer':'haaglanden','hilversum':'gooi','huizen':'gooi','leiden':'leiden','gorinchem':'gorinchem','gouda':'gouda','amersfoort':'utrecht','ijsselstein':'utrecht','woerden':'utrecht','nijkerk':'nijkerk','dordrecht':'drechtsteden','zwijndrecht':'drechtsteden','papendrecht':'drechtsteden','sliedrecht':'drechtsteden','hendrik-ido-ambacht':'drechtsteden','alblasserdam':'drechtsteden','rotterdam':'rotterdam','barendrecht':'rotterdam','ridderkerk':'rotterdam','utrecht':'utrecht','nieuwegein':'utrecht','houten':'utrecht','breda':'breda','almere':'flevoland','lelystad':'flevoland','dronten':'flevoland','zeewolde':'flevoland','emmeloord':'flevoland'};
     return {
       offerte_route: ['team','keuze','prijs','oplevering','calculator'].includes(route) ? route : 'overig',
@@ -43,7 +43,7 @@
       pakket: choice && ['basis','balance','pure','exclusive','glasvlies','sauzen'].includes(choice.value) ? choice.value : 'onbekend',
       woningtype: type && ['appartement','tussenwoning','hoekwoning','twee-onder-een-kap','vrijstaand','anders'].includes(type.value) ? type.value : 'onbekend',
       wandoppervlak_klasse: size,
-      projectcode: known ? code : project ? (project.value.trim() ? 'overig' : 'onbekend') : activeProject || 'onbekend',
+      projectcode: project && project.disabled ? 'onbekend' : known ? code : project ? (project.value.trim() ? 'overig' : 'onbekend') : activeProject || 'onbekend',
       burenkorting: neighbor && neighbor.checked ? 'ja' : 'nee'
     };
   }
@@ -79,12 +79,12 @@
     else if (a.hasAttribute('data-share-project')) track('project_delen_klik', 'whatsapp');
     else if (href.indexOf('wa.me') !== -1) track('whatsapp_klik', 'whatsapp');
     else if (href.indexOf('#offerte') !== -1) {
-      var details = quoteDetails();
       var link = new URL(href, location.href);
+      var details = quoteDetails(link.searchParams.get('regio'));
       var origin = link.searchParams.get('advies');
-      var selected = link.searchParams.get('pakket');
+      var selected = link.searchParams.get('pakket') || link.searchParams.get('dienst');
       if (['team','keuze','prijs','oplevering','calculator'].includes(origin)) details.offerte_route = origin;
-      if (['pure','basis','balance','exclusive'].includes(selected)) details.pakket = selected;
+      if (['pure','basis','balance','exclusive','glasvlies','sauzen'].includes(selected)) details.pakket = selected;
       if (href.indexOf('buren=1') !== -1) details.burenkorting = 'ja';
       track('offerte_klik', a.id === 'pcQuote' ? 'prijscalculator' : 'offerte', details);
     }
