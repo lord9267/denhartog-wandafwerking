@@ -11,9 +11,7 @@
   const query = new URLSearchParams(location.search);
   const missing = query.get('aanmelden') === '1';
   const demo = location.hostname.endsWith('.netlify.app') && location.hostname.startsWith('deploy-preview-');
-  const rollover = Date.parse('2027-01-01T00:00:00+01:00');
-  const rates26 = {pure:11, basis:15, balance:17.5, exclusive:19};
-  const rates27 = {pure:12, basis:16.5, balance:19.5, exclusive:23};
+  const rates = {pure:12, basis:16.5, balance:19.5, exclusive:23};
   const descriptions = {glasvlies:'Glasvlies op maat. Geef de ruimtes en de staat van de ondergrond door.',basis:'Renovlies en sauswerk in één kleur',balance:'Renovlies en sauswerk in twee kleuren',exclusive:'Renovlies en sauswerk in drie of meer kleuren',pure:'Alleen renovlies, je schildert zelf'};
   let step = 0, direct = false;
   function log(label) {
@@ -45,14 +43,8 @@
       'Weet je het wandoppervlak nog niet? Laat het veld leeg en stuur eventueel je plattegrond mee.';
     by('aan-keuze').textContent = painting ? 'Sauswerk op maat. Voor het plafond rekenen we met aparte maten.' :
       descriptions[pack.value] || 'Wij helpen je kiezen.';
-    const current = Date.now() < rollover;
-    const rate = (current ? rates26 : rates27)[pack.value];
+    const rate = rates[pack.value];
     const meters = area.disabled ? 0 : area.valueAsNumber;
-    const note = rate && current ? 'Bij akkoord uiterlijk 31 december 2026 geldt het tarief van 2026, ook bij uitvoering in 2027. Vanaf 1 januari 2027 geldt € '+rates27[pack.value].toFixed(2).replace('.',',')+' per m². Beide tarieven zijn inclusief btw.' : '';
-    for (const id of ['aan-tarief','aan-tarief-keuze']) {
-      by(id).textContent=note;
-      by(id).hidden=!note;
-    }
     const when = mode.value==='maand' && month.value ? month.value.split('-').reverse().join('-') : mode.value==='datum' && date.value ? date.value.split('-').reverse().join('-') : 'Planning in overleg';
     by('aan-info').textContent = [kind.value,renovation?'':project.value,place.value,when].filter(Boolean).join(' · ');
     const title = painting ? 'Sauzen' + (part.value ? ' · '+part.selectedOptions[0].textContent : ' op maat') :
@@ -69,7 +61,7 @@
       const total = meters*rate;
       const price = total - (neighbor.checked ? total*0.05 : 0);
       const formatted = price.toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.').replace(/,00$/,'');
-      calc.textContent = 'Richtprijs '+(current?'2026':'2027')+' · € '+formatted+' incl. btw'+(neighbor.checked?' en 5% burenkorting':'');
+      calc.textContent = 'Richtprijs · € '+formatted+' incl. btw'+(neighbor.checked?' en 5% burenkorting':'');
     } else calc.textContent = '';
   }
   function show(n, focus, shortcut = false) {
@@ -149,7 +141,7 @@
   new MutationObserver(sync).observe(pack,{childList:true,subtree:true});
   show(0,false);
   const calculated = query.get('berekend')==='1' || query.get('advies')==='calculator';
-  if (!missing && calculated && rates27[pack.value] && query.get('pakket')===pack.value &&
+  if (!missing && calculated && rates[pack.value] && query.get('pakket')===pack.value &&
       area.valueAsNumber>=100 && area.valueAsNumber<=3000 && Number(query.get('m2'))===area.valueAsNumber) {
     shortcut('calculator',false);
   } else if (!missing && query.get('snel')==='1') shortcut('snel',false);
