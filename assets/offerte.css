@@ -1,0 +1,39 @@
+#aan-kort {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:4px 14px;
+  padding:12px 16px;
+  border-radius:14px;
+  color:var(--green-dark);
+  background:var(--green-soft);
+}
+#aan-kort > div {flex:1 1 185px}
+#aan-kort p {margin:3px 0 0;font-size:14px}
+.aan-link {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  padding:0;
+  border:0;
+  color:var(--green-dark);
+  background:none;
+  font:inherit;
+  font-size:15px;
+  font-weight:700;
+  cursor:pointer;
+  text-decoration:underline;
+  text-underline-offset:4px;
+  text-align:left;
+}
+.aan-link:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+#aan-totaal {font-size:17px;font-weight:700}
+#offerte [data-step="contact"] .aan-info {line-height:1.45}
+#aan-wijzig {align-self:flex-start;margin-block:-9px}
+#offerte [data-step] .field {overflow-wrap:anywhere}
+#offerte [data-step] .field [type=file] {font-size:14px;padding:10px}
+#offerte .aan-acties .btn {overflow-wrap:anywhere}
+#offerte .aan-label h3 {overflow-wrap:anywhere}
+#offerte .aan-info,#offerte .muted {margin:0}
+#offerte .field label {font-size:14px}
+#offerte .field input, #offerte .field select, #offerte .field textarea {scroll-margin-block:110px}

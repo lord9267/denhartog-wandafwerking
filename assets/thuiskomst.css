@@ -1,0 +1,66 @@
+/* Offerte en eigen werk op de homepage */
+.hero{padding-block:clamp(28px,4vw,60px)}
+.hero-text{gap:20px;min-width:0}
+.hero h1{font-size:clamp(38px,4.35vw,58px);text-wrap:balance}
+.hero .lead{max-width:52ch}
+.hero-media img{aspect-ratio:1/1.12;object-position:50% 46%}
+.hero .eyebrow,.inzicht .eyebrow,.praktijk .eyebrow{color:var(--clay-dark)}
+.hero .btn{padding-inline:20px}
+.beloftes{display:flex;flex-wrap:wrap;list-style:none;padding:0;margin:0;gap:4px 16px;font-weight:600;color:var(--green-dark);font-size:15px}
+.beloftes li{display:flex;gap:7px;align-items:baseline}
+.beloftes li::before{content:"✓";font-weight:700}
+.vertrouwen{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;font-weight:600;font-size:15px}
+.vertrouwen span,.recensie span{color:var(--clay-dark);letter-spacing:1px;margin-right:5px}
+.vertrouwen a:last-child,.recensie{ text-underline-offset:4px;text-decoration:underline}
+.recensie,.recensie:hover{color:white;line-height:1.55}
+.recensie span{color:#ffcb83}
+.hero .lead a{text-decoration:underline;text-underline-offset:3px}
+.inzicht,.praktijk{display:grid;align-items:center;gap:clamp(22px,3vw,44px)}
+.inzicht{background:var(--green-soft);grid-template-columns:1fr 2.4fr;border-radius:22px;padding:clamp(20px,3vw,36px);color:var(--green-dark)}
+.inzicht-papier{border-radius:14px;background-color:white;background-image:linear-gradient(#2f5d5010 1px,transparent 1px),linear-gradient(90deg,#2f5d5010 1px,transparent 1px);background-size:16px 16px;display:grid;place-items:center;min-height:145px}
+.inzicht svg{width:100%;height:145px}
+.inzicht-uitleg,.praktijk>div{display:grid;gap:12px}
+.inzicht h2,.praktijk h2{font-size:clamp(26px,3.2vw,40px);text-wrap:balance}
+.inzicht p{max-width:64ch}
+.praktijk{grid-template-columns:1.1fr 0.75fr 0.75fr}
+.praktijk figure{margin:0;min-width:0}
+.praktijk img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center 43%;border-radius:16px}
+.praktijk figcaption{font-size:15px;font-weight:600;color:var(--green-dark);margin-top:8px}
+#offerte{scroll-margin-top:12px}
+#offerte :is(input,textarea,select,button){scroll-margin-block:110px}
+@media(max-width:1100px){
+  .hero .btn{padding-inline:15px;font-size:15px}
+  .hero .wrap{gap:26px}
+}
+@media(max-width:860px){
+  .hero-media img{aspect-ratio:1.55}
+  .hero-text{gap:16px}
+  .praktijk{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .praktijk>div{grid-column:span 2}
+  .hero h1{font-size:clamp(36px,7vw,50px)}
+  .hero .btns .btn{flex:1 1 175px}
+  .hero .lead{max-width:none}
+  .inzicht{grid-template-columns:1fr 2fr}
+}
+@media(max-width:600px){
+  .inzicht{grid-template-columns:1fr}
+  .inzicht-papier{min-height:105px}
+  .inzicht svg{height:104px}
+  .hero .btns{gap:9px}
+  .hero .btns .btn{font-size:16px;min-height:48px}
+  .hero .lead{font-size:16px;line-height:1.52}
+  .hero-text{gap:14px}
+  .hero-text .eyebrow{font-size:11px;letter-spacing:.08em}
+  .beloftes{font-size:14px;gap:2px 14px}
+  .hero-badge{padding:10px 12px;gap:8px;max-width:calc(100% - 24px)}
+  .hero-badge i{width:35px;height:35px}
+  .hero-media img{aspect-ratio:1.3}
+  .vertrouwen{gap:9px 16px;font-size:14px}
+  .plan{gap:12px 6px;padding:17px}
+  .plan-num strong,.plan-num span{font-size:12px;overflow-wrap:anywhere}
+  .praktijk figcaption{font-size:13px}
+  .mbar .btn{font-size:14px;gap:6px;padding-inline:5px}
+  .quote:has(form:focus-within) ~ .mbar,body:has(#offerte:focus-within) .mbar{display:none}
+}
+@media(max-width:360px){.hero h1{font-size:32px}.mbar .btn svg{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
