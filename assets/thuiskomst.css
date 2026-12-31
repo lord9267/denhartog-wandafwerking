@@ -1,7 +1,7 @@
 /* Offerte en eigen werk op de homepage */
 .hero{padding-block:clamp(28px,4vw,60px)}
 .hero-text{gap:20px;min-width:0}
-.hero h1{font-size:clamp(38px,4.35vw,58px);text-wrap:balance}
+.hero h1{font-size:clamp(38px,4.05vw,56px);text-wrap:balance}
 .hero .lead{max-width:52ch}
 .hero-media img{aspect-ratio:1/1.12;object-position:50% 46%}
 .hero .eyebrow,.inzicht .eyebrow,.praktijk .eyebrow{color:var(--clay-dark)}
@@ -14,7 +14,7 @@
 .vertrouwen a:last-child,.recensie{ text-underline-offset:4px;text-decoration:underline}
 .recensie,.recensie:hover{color:white;line-height:1.55}
 .recensie span{color:#ffcb83}
-.hero .lead a{text-decoration:underline;text-underline-offset:3px}
+.hero .lead a{white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
 .inzicht,.praktijk{display:grid;align-items:center;gap:clamp(22px,3vw,44px)}
 .inzicht{background:var(--green-soft);grid-template-columns:1fr 2.4fr;border-radius:22px;padding:clamp(20px,3vw,36px);color:var(--green-dark)}
 .inzicht-papier{border-radius:14px;background-color:white;background-image:linear-gradient(#2f5d5010 1px,transparent 1px),linear-gradient(90deg,#2f5d5010 1px,transparent 1px);background-size:16px 16px;display:grid;place-items:center;min-height:145px}
@@ -48,7 +48,7 @@
   .inzicht svg{height:104px}
   .hero .btns{gap:9px}
   .hero .btns .btn{font-size:16px;min-height:48px}
-  .hero .lead{font-size:16px;line-height:1.52}
+  .hero .lead{hyphens:manual;font-size:16px;line-height:1.52}
   .hero-text{gap:14px}
   .beloftes li:last-child{font-size:13px}
   .hero-text .eyebrow{font-size:11px;letter-spacing:.08em}
