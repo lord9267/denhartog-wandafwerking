@@ -61,7 +61,6 @@
   .plan-num strong,.plan-num span{font-size:12px;overflow-wrap:anywhere}
   .praktijk figcaption{font-size:13px}
   .mbar .btn{font-size:14px;gap:6px;padding-inline:5px}
-  body:has(#offerte:focus-within) .mbar{display:none}
 }
 @media(max-width:360px){.hero h1{font-size:32px}.mbar .btn svg{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -76,3 +75,53 @@
 #offerte [data-quote-status]:not(:empty){font-weight:600;color:var(--green-dark);font-size:16px}
 .buren .stack p{color:white}
 @media(min-width:901px){.plan{grid-template-columns:1.9fr repeat(3,minmax(0,1fr));gap:22px}.plan-num{padding-left:17px}}
+
+#aan-extra summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-size:15px;color:var(--green-dark);font-weight:600;list-style:none}
+#aan-extra summary::-webkit-details-marker{display:none}
+#aan-extra summary::before{content:"+";font:600 1.35rem var(--sans)}
+#aan-extra[open] summary::before{content:"−"}
+#aan-extra[open] summary{margin-bottom:8px}
+#aan-extra>.stack{gap:12px}
+#aan-hulp .btn{flex:1 1 auto;padding-inline:12px}
+#offerte [data-quote-status]{scroll-margin-block:90px}
+#offerte [data-quote-status].aan-fout{color:var(--clay-dark)}
+#offerte input[type=checkbox]{width:21px;height:21px;flex-shrink:0;accent-color:var(--green)}
+#offerte label:has(input[type=checkbox]){min-height:44px}
+#offerte [type=submit]:disabled{opacity:.7;cursor:progress}
+@media(max-width:700px){
+  body.offerte-in-beeld .mbar,body:has(#offerte:focus-within) .mbar{display:none}
+  html:has(body.offerte-in-beeld){scroll-padding-bottom:16px}
+  .quote{grid-template-columns:minmax(0,1fr);padding:10px;gap:12px}
+  .quote form{order:-1;padding:16px;gap:12px}
+  #offerte{scroll-margin-top:0;hyphens:manual}
+  .quote form [data-step],.quote .fields{gap:12px}
+  #aan-kort,.quote form .aan-info{padding:12px 14px}
+  #aan-kort .aan-link{width:100%;justify-content:center;text-decoration:none;background:var(--green);color:white;border-radius:22px;margin-top:4px;padding-inline:8px}
+  #aan-kort p{font-size:14px;line-height:1.35}
+  #offerte .aan-label{gap:4px 10px}
+  #offerte .aan-label h3{font-size:22px}
+  #offerte #aan-nummer{font-size:13px}
+  #offerte #aan-demo{font-size:13px;padding:5px 10px}
+  #offerte #aan-samenvatting{font-size:14px;line-height:1.4}
+  #aan-totaal{font-size:15px}
+  #offerte .field :is(select,input,textarea){font-size:16px;min-width:0;padding:10px}
+  #offerte .field,#aan-extra,#aan-extra .stack{min-width:0}
+  #offerte .aan-acties .btn{min-height:50px}
+  #offerte .form-note{font-size:14px}
+  #offerte .aan-terug{padding-inline:6px}
+  .hero .btns .btn{flex:1 1 155px;gap:6px;padding-inline:10px;font-size:15px}
+  .hero .btns .btn svg{width:16px;height:16px}
+  .hero .vertrouwen a{min-height:44px;display:inline-flex;align-items:center}
+  .hero .vertrouwen{gap:0 12px}
+  .hero{padding-block:20px}
+  .hero .lead{hyphens:manual}
+}
+@media(max-width:380px){
+  .hero .btns .btn{flex-basis:100%}
+  .hero h1{font-size:clamp(29px,8.35vw,32px)}
+  .hero-text{gap:11px}
+  #offerte .aan-label h3{font-size:20px}
+  #offerte .aan-label{gap:4px 6px}
+  .quote form{padding:14px}
+  .hero .lead{line-height:1.43}
+}
