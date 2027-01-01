@@ -25,29 +25,57 @@
     });
   }
 
-  // Per tab alleen een vaste broncode, geen verwijzende URL of vrije campagnetekst.
+  // Alleen vaste codes per tab. Geen vrije URL-waarden, zoekopdrachten of klik-ID's.
+  var adsCampaign = 'dh_behanger_regio_202701';
+  var adsKeywords = ['behanger dordrecht','behanger barendrecht','behanger ridderkerk',
+    'behanger inhuren','behanger gezocht'];
   function visitSource() {
     var key = 'dh-bron-v1', now = Date.now(), source = 'direct_of_onbekend';
-    var allowed = ['marktplaats','buren_whatsapp','google','bing','chatgpt','extern','direct_of_onbekend'];
+    var allowed = ['google_ads','marktplaats','buren_whatsapp','google','bing','chatgpt','extern','direct_of_onbekend'];
+    var campaign = '', keyword = '';
     try {
       var params = new URLSearchParams(location.search);
       var ref = document.referrer ? new URL(document.referrer).hostname : '';
-      var tag = params.get('utm_source');
-      if (tag === 'whatsapp' && params.get('utm_campaign') === 'buren') source = 'buren_whatsapp';
-      else if (tag === 'marktplaats' || /(^|\.)marktplaats\.nl$/.test(ref)) source = 'marktplaats';
-      else if (tag === 'chatgpt.com' || /(^|\.)chatgpt\.com$/.test(ref)) source = 'chatgpt';
+      var tag = (params.get('utm_source') || '').trim().toLowerCase();
+      var medium = (params.get('utm_medium') || '').trim().toLowerCase();
+      var googleClick = ['gclid','gbraid','wbraid'].some(function (name) {
+        return /^[A-Za-z0-9._~-]{8,512}$/.test(params.get(name) || '');
+      });
+      if ((tag === 'google' && medium === 'cpc') ||
+          (googleClick && (!tag || tag === 'google') && !medium)) {
+        source = 'google_ads';
+        if (params.get('utm_campaign') === adsCampaign) {
+          campaign = adsCampaign;
+          var term = (params.get('utm_term') || '').trim().toLowerCase();
+          if (adsKeywords.includes(term)) keyword = term;
+        }
+      } else if (tag === 'whatsapp' && params.get('utm_campaign') === 'buren') source = 'buren_whatsapp';
+      else if (tag === 'marktplaats') source = 'marktplaats';
+      else if (tag === 'chatgpt.com') source = 'chatgpt';
+      else if (tag === 'google') source = 'google';
+      else if (tag === 'bing') source = 'bing';
+      else if (tag || medium || params.has('utm_campaign')) source = 'extern';
+      else if (/(^|\.)marktplaats\.nl$/.test(ref)) source = 'marktplaats';
+      else if (/(^|\.)chatgpt\.com$/.test(ref)) source = 'chatgpt';
       else if (/(^|\.)google\.(nl|com)$/.test(ref)) source = 'google';
       else if (/(^|\.)bing\.com$/.test(ref)) source = 'bing';
       else if (ref && ref !== location.hostname) source = 'extern';
       else {
         var saved = JSON.parse(sessionStorage.getItem(key));
-        if (saved && allowed.includes(saved.code) && now - saved.time < 1800000) source = saved.code;
+        if (saved && allowed.includes(saved.code) && now >= saved.time && now - saved.time < 1800000) {
+          source = saved.code;
+          if (source === 'google_ads' && saved.campaign === adsCampaign) {
+            campaign = adsCampaign;
+            if (adsKeywords.includes(saved.keyword)) keyword = saved.keyword;
+          }
+        }
       }
-      sessionStorage.setItem(key,JSON.stringify({code:source,time:now}));
     } catch (ignore) {}
-    return source;
+    var attribution = {code:source,time:now,campaign:campaign,keyword:keyword};
+    try { sessionStorage.setItem(key,JSON.stringify(attribution)); } catch (ignore) {}
+    return attribution;
   }
-  var channel = visitSource();
+  var attribution = visitSource();
 
   // Only fixed categories. Never pass free text, form data or URLs to Analytics.
   function quoteDetails(linkCity) {
@@ -69,7 +97,7 @@
     var cityKey = linkCity || (place && place.value.trim().toLowerCase().replace(/\s+/g,'-'));
     var market = {'den-haag':'haaglanden','delft':'haaglanden','zoetermeer':'haaglanden','hilversum':'gooi','huizen':'gooi','leiden':'leiden','gorinchem':'gorinchem','gouda':'gouda','amersfoort':'utrecht','ijsselstein':'utrecht','woerden':'utrecht','nijkerk':'nijkerk','dordrecht':'drechtsteden','zwijndrecht':'drechtsteden','papendrecht':'drechtsteden','sliedrecht':'drechtsteden','hendrik-ido-ambacht':'drechtsteden','alblasserdam':'drechtsteden','rotterdam':'rotterdam','barendrecht':'rotterdam','ridderkerk':'rotterdam','utrecht':'utrecht','nieuwegein':'utrecht','houten':'utrecht','breda':'breda','almere':'flevoland','lelystad':'flevoland','dronten':'flevoland','zeewolde':'flevoland','emmeloord':'flevoland'};
     return {
-      aanvraagbron: channel,
+      aanvraagbron: attribution.code,
       offerte_route: ['team','keuze','prijs','oplevering','calculator'].includes(route) ? route : 'overig',
       werkregio: cityKey && Object.prototype.hasOwnProperty.call(market,cityKey) ? market[cityKey] : 'overig',
       pakket: choice && ['basis','balance','pure','exclusive','glasvlies','sauzen'].includes(choice.value) ? choice.value : 'onbekend',
@@ -107,9 +135,14 @@
     track('offerte_stap', label);
     track('offerte_' + label, label);
   };
-  function problem(reason) {
-    track('offerte_fout',reason,{foutsoort:reason});
-    track('offerte_fout_' + reason,reason,{foutsoort:reason});
+  function isCallback() {
+    var request = document.getElementById('aan-type');
+    return !!request && request.value === 'Terugbellen';
+  }
+  function problem(reason, callback) {
+    var event = (callback === undefined ? isCallback() : callback) ? 'terugbelverzoek_fout' : 'offerte_fout';
+    track(event,reason,{foutsoort:reason});
+    track(event + '_' + reason,reason,{foutsoort:reason});
   }
   document.querySelectorAll('button[data-bron]').forEach(function (button) {
     var code = button.dataset.bron;
@@ -155,7 +188,7 @@
       var shared = a.dataset.shareProject;
       track('project_delen_klik', a.hasAttribute('data-na-aanvraag') ? 'na_aanvraag' : 'whatsapp', {
         projectcode: Object.prototype.hasOwnProperty.call(projects, shared) ? shared : (!shared && activeProject) || 'algemeen',
-        aanvraagbron: channel
+        aanvraagbron: attribution.code
       });
     }
     else if (href.indexOf('https://wa.me/31640837590') === 0) {
@@ -220,8 +253,8 @@
     });
     var help = document.getElementById('aan-hulp');
     var invalidLogged = false;
-    function contactProblem(reason) {
-      problem(reason);
+    function contactProblem(reason, callback) {
+      problem(reason, callback);
       status.textContent = 'We konden de ontvangst niet bevestigen. Je gegevens blijven staan. Vraag ons eerst of je aanvraag is aangekomen.';
       status.setAttribute('class','form-note aan-fout');
       if (help) help.hidden = false;
@@ -233,7 +266,7 @@
       invalidLogged = true;
       setTimeout(function () {invalidLogged=false;},0);
     },true);
-    // Only a confirmed Formspree response counts as an accepted quote request.
+    // Alleen bevestigde inzendingen tellen. De bestaande Ads-import blijft uitsluitend voor offertes.
     // Keep the native POST available when JavaScript/fetch is unavailable.
     if (typeof fetch === 'function' && typeof FormData === 'function') {
       var pending = false;
@@ -247,45 +280,49 @@
           var details = {};
           try { details = quoteDetails(); } catch (ignore) {}
           if (invitation) invitation.hidden = true;
-          var request = document.getElementById('aan-type');
-          var callback = request && request.value === 'Terugbellen';
+          var callback = isCallback();
           details.aanvraagtype = callback ? 'terugbellen' : 'offerte';
           var invite = callback ? '' : invitationTarget(details);
           if (help) help.hidden = true;
           status.setAttribute('class','form-note');
           pending = true;
-          track('offerte_verzendpoging','formulier',details);
+          track(callback ? 'terugbelverzoek_verzendpoging' : 'offerte_verzendpoging','formulier',details);
           submit.disabled = true;
           form.setAttribute('aria-busy', 'true');
           status.textContent = 'Je aanvraag wordt verzonden…';
           try {
             var payload = new FormData(form);
-            payload.append('aanvraagbron',channel);
+            payload.set('aanvraagbron',attribution.code);
+            var subject = callback ? 'Nieuw terugbelverzoek' : 'Nieuwe offerteaanvraag';
+            if (attribution.code === 'google_ads') subject = '[Google Ads] ' + subject;
+            payload.set('_subject',subject + ' via denhartog-wandafwerking.nl');
+            if (attribution.campaign) payload.set('google_ads_campagne',attribution.campaign);
+            if (attribution.keyword) payload.set('google_ads_zoekwoord',attribution.keyword);
             var response = await fetch(form.action, {
               method: 'POST',
               body: payload,
               headers: { Accept: 'application/json' }
             });
             if (!response.ok) {
-              contactProblem('server');
+              contactProblem('server', callback);
               return;
             }
             var result = await response.json().catch(function(){ return null; });
             if (!result || result.ok !== true) {
-              contactProblem('onbevestigd');
+              contactProblem('onbevestigd', callback);
               return;
             }
             status.textContent = callback ? 'Bedankt! Je terugbelverzoek is ontvangen. We bellen je zo snel mogelijk terug.' :
               'Bedankt! Je offerteaanvraag is ontvangen. We nemen zo snel mogelijk contact met je op.';
             form.reset();
-            track('offerte_ontvangen', 'formspree_bevestigd', details);
+            track(callback ? 'terugbelverzoek_ontvangen' : 'offerte_ontvangen', 'formspree_bevestigd', details);
             // De offerte is al ontvangen, ook als het delen niet werkt.
             try {
               showInvitation(invite);
               status.focus({preventScroll:true});
             } catch (ignore) {}
           } catch (error) {
-            contactProblem('netwerk');
+            contactProblem('netwerk', callback);
           } finally {
             pending = false;
             submit.disabled = false;
