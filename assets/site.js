@@ -20,6 +20,30 @@
     });
   }
 
+  // Per tab alleen een vaste broncode, geen verwijzende URL of vrije campagnetekst.
+  function visitSource() {
+    var key = 'dh-bron-v1', now = Date.now(), source = 'direct_of_onbekend';
+    var allowed = ['marktplaats','buren_whatsapp','google','bing','chatgpt','extern','direct_of_onbekend'];
+    try {
+      var params = new URLSearchParams(location.search);
+      var ref = document.referrer ? new URL(document.referrer).hostname : '';
+      var tag = params.get('utm_source');
+      if (tag === 'whatsapp' && params.get('utm_campaign') === 'buren') source = 'buren_whatsapp';
+      else if (tag === 'marktplaats' || /(^|\.)marktplaats\.nl$/.test(ref)) source = 'marktplaats';
+      else if (tag === 'chatgpt.com' || /(^|\.)chatgpt\.com$/.test(ref)) source = 'chatgpt';
+      else if (/(^|\.)google\.(nl|com)$/.test(ref)) source = 'google';
+      else if (/(^|\.)bing\.com$/.test(ref)) source = 'bing';
+      else if (ref && ref !== location.hostname) source = 'extern';
+      else {
+        var saved = JSON.parse(sessionStorage.getItem(key));
+        if (saved && allowed.includes(saved.code) && now - saved.time < 1800000) source = saved.code;
+      }
+      sessionStorage.setItem(key,JSON.stringify({code:source,time:now}));
+    } catch (ignore) {}
+    return source;
+  }
+  var channel = visitSource();
+
   // Only fixed categories. Never pass free text, form data or URLs to Analytics.
   function quoteDetails(linkCity) {
     var area = document.getElementById('f-m2') || document.getElementById('pcM2');
@@ -40,6 +64,7 @@
     var cityKey = linkCity || (place && place.value.trim().toLowerCase().replace(/\s+/g,'-'));
     var market = {'den-haag':'haaglanden','delft':'haaglanden','zoetermeer':'haaglanden','hilversum':'gooi','huizen':'gooi','leiden':'leiden','gorinchem':'gorinchem','gouda':'gouda','amersfoort':'utrecht','ijsselstein':'utrecht','woerden':'utrecht','nijkerk':'nijkerk','dordrecht':'drechtsteden','zwijndrecht':'drechtsteden','papendrecht':'drechtsteden','sliedrecht':'drechtsteden','hendrik-ido-ambacht':'drechtsteden','alblasserdam':'drechtsteden','rotterdam':'rotterdam','barendrecht':'rotterdam','ridderkerk':'rotterdam','utrecht':'utrecht','nieuwegein':'utrecht','houten':'utrecht','breda':'breda','almere':'flevoland','lelystad':'flevoland','dronten':'flevoland','zeewolde':'flevoland','emmeloord':'flevoland'};
     return {
+      aanvraagbron: channel,
       offerte_route: ['team','keuze','prijs','oplevering','calculator'].includes(route) ? route : 'overig',
       werkregio: cityKey && Object.prototype.hasOwnProperty.call(market,cityKey) ? market[cityKey] : 'overig',
       pakket: choice && ['basis','balance','pure','exclusive','glasvlies','sauzen'].includes(choice.value) ? choice.value : 'onbekend',
@@ -121,8 +146,18 @@
     if (href.indexOf('/voorbeeld-meetstaat/') === 0) track('meetstaat_klik','voorbeeld');
     if (href.indexOf('tel:') === 0) track('telefoon_klik', 'telefoon');
     else if (href.indexOf('mailto:') === 0) track('email_klik', 'email');
-    else if (a.hasAttribute('data-share-project')) track('project_delen_klik', 'whatsapp');
-    else if (href.indexOf('wa.me') !== -1) track('whatsapp_klik', 'whatsapp');
+    else if (a.hasAttribute('data-share-project') || href.indexOf('https://wa.me/?') === 0) {
+      var shared = a.dataset.shareProject;
+      track('project_delen_klik', a.hasAttribute('data-na-aanvraag') ? 'na_aanvraag' : 'whatsapp', {
+        projectcode: Object.prototype.hasOwnProperty.call(projects, shared) ? shared : (!shared && activeProject) || 'algemeen',
+        aanvraagbron: channel
+      });
+    }
+    else if (href.indexOf('https://wa.me/31640837590') === 0) {
+      var planning = a.hasAttribute('data-planning');
+      track('whatsapp_klik', planning ? 'planning' : 'whatsapp');
+      if (planning) track('planning_klik', 'whatsapp');
+    }
     else if (href.indexOf('#offerte') !== -1) {
       var link = new URL(href, location.href);
       var details = quoteDetails(link.searchParams.get('regio'));
@@ -136,6 +171,45 @@
   });
   var form = document.querySelector('form[action*="formspree"]');
   if (form) {
+    var invitation = document.getElementById('buren-na-aanvraag');
+    // Een project uit de vaste lijst mag gedeeld worden, vrije formulierinvoer nooit.
+    function invitationTarget(details) {
+      if (!invitation) return '';
+      var kind = document.getElementById('bouwsoort');
+      var project = document.getElementById('f-project');
+      var hasProject = project && !project.disabled && project.value.trim();
+      var meters = document.getElementById('f-m2');
+      if (!kind || kind.value === 'Bestaande woning' ||
+          (meters && !meters.disabled && meters.value !== '' && Number(meters.value) < 100) ||
+          (kind.value !== 'Nieuwbouw' && !hasProject && details.burenkorting !== 'ja') ||
+          details.wandoppervlak_klasse === 'onder_100' || details.sausdeel === 'plafonds') return '';
+      // Huurprojecten en woningen die al afgewerkt worden opgeleverd.
+      if (['waaldijk','new-maas','mijnkintbuurt','houtkracht','de-pieter'].includes(details.projectcode)) return '';
+      return hasProject && Object.prototype.hasOwnProperty.call(projects,details.projectcode)
+        ? details.projectcode : 'algemeen';
+    }
+    function showInvitation(code) {
+      if (!code || !invitation) return;
+      var link = invitation.querySelector('[data-share-project]');
+      var intro = invitation.querySelector('[data-buren-uitleg]');
+      if (!link || !intro) return;
+      var known = code !== 'algemeen';
+      var path = known ? '/nieuwbouw/' + code + '/' : '/burenkorting/';
+      var publicLink = 'https://denhartog-wandafwerking.nl' + path +
+        '?utm_source=whatsapp&utm_medium=referral&utm_campaign=buren&utm_content=' + (known ? code : 'na_aanvraag');
+      if (['de-boeg-dordrecht','de-hendrik','the-yard-ii','dordts-buiten'].includes(code)) publicLink += '#buren';
+      var message = 'Wie wil ook de wanden laten afwerken? Als we tegelijk boeken en Den Hartog onze woningen achter elkaar kan plannen, krijgen we ieder 5% korting. Vanaf 100 m² wand per woning in hetzelfde nieuwbouwproject. ';
+      link.href = 'https://wa.me/?text=' + encodeURIComponent(message + publicLink);
+      link.dataset.shareProject = code;
+      link.setAttribute('data-na-aanvraag','');
+      intro.textContent = known ? 'Deel de openbare pagina van ' + projects[code].name + ' met je buren.' :
+        'Je kunt de uitleg over burenkorting doorsturen.';
+      invitation.hidden = false;
+    }
+    form.addEventListener('input',function () {
+      if (invitation && !invitation.hidden) invitation.hidden = true;
+      if (!pending && status && status.textContent) status.textContent = '';
+    });
     var invalidLogged = false;
     form.addEventListener('invalid',function () {
       if (!invalidLogged) problem('invoer');
@@ -155,15 +229,19 @@
           if (location.hostname.startsWith('deploy-preview-') && location.hostname.endsWith('.netlify.app')) return;
           var details = {};
           try { details = quoteDetails(); } catch (ignore) {}
+          if (invitation) invitation.hidden = true;
+          var invite = invitationTarget(details);
           pending = true;
           track('offerte_verzendpoging','formulier',details);
           submit.disabled = true;
           form.setAttribute('aria-busy', 'true');
           status.textContent = 'Je aanvraag wordt verzonden…';
           try {
+            var payload = new FormData(form);
+            payload.append('aanvraagbron',channel);
             var response = await fetch(form.action, {
               method: 'POST',
-              body: new FormData(form),
+              body: payload,
               headers: { Accept: 'application/json' }
             });
             if (!response.ok) {
@@ -180,6 +258,11 @@
             status.textContent = 'Bedankt! Je offerteaanvraag is ontvangen. We nemen zo snel mogelijk contact met je op.';
             form.reset();
             track('offerte_ontvangen', 'formspree_bevestigd', details);
+            // De offerte is al ontvangen, ook als het delen niet werkt.
+            try {
+              showInvitation(invite);
+              status.focus({preventScroll:true});
+            } catch (ignore) {}
           } catch (error) {
             problem('netwerk');
             status.textContent = 'We konden de ontvangst niet bevestigen. Je gegevens blijven staan. Neem via WhatsApp contact op voordat je opnieuw verzendt.';
@@ -213,7 +296,8 @@
   if(p){
     document.querySelectorAll('a[href]').forEach(function(a){
       var u;try{u=new URL(a.getAttribute('href'),location.href);}catch(e){return;}
-      if(u.origin===location.origin&&(u.pathname==='/prijscalculator/'||(u.pathname==='/'&&u.hash==='#offerte'))){
+      var cityPrices = matchPath && p.city === 'Dordrecht' && u.pathname === '/renovlies-dordrecht/' && u.hash === '#prijzen';
+      if(u.origin===location.origin&&(cityPrices||u.pathname==='/prijscalculator/'||(u.pathname==='/'&&u.hash==='#offerte'))){
         u.searchParams.set('project',slug);a.href=u.pathname+u.search+u.hash;
       }else if(u.hostname==='wa.me'&&u.pathname==='/31640837590'&&!a.id){
         var msg=u.searchParams.get('text')||'Hallo, ik ontvang graag een offerte.';
