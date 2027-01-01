@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="nl"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Schermcontrole op de testversie</title>
+<style>body{margin:8px;font:14px system-ui;background:#dfe3e1;color:#1e2822}main{display:flex;align-items:start;gap:14px}iframe{display:block;border:0;background:white;box-shadow:0 0 0 1px #777}button,select{font:inherit;margin:0 6px 6px 0;padding:4px}output{display:block;padding:6px 0}</style>
+<nav aria-label="Testpagina">
+<button data-url="/">Home</button><button data-url="/#offerte">Formulier</button><button data-url="/?snel=1#offerte">Terugbellen</button><button data-url="/prijscalculator/?regio=ridderkerk">Calculator</button><button data-url="/renovlies-dordrecht/">Dordrecht</button><button data-url="/nieuwbouw/de-hendrik/">De Hendrik</button><button data-url="/?project=de-hendrik&pakket=balance&m2=240&berekend=1&buren=1#offerte">Contact na berekening</button><button data-url="/?pakket=sauzen#offerte">Sauzen</button><button data-url="/burenkorting/">Buren</button></nav>
+<main></main>
+<script>
+if (location.hostname.startsWith('deploy-preview-')) {
+  const frames = [[320,568],[375,667],[430,820]].map(([w,h])=>{
+    const col = document.createElement('div'), label=document.createElement('output'), frame=document.createElement('iframe');
+    col.append(label,frame);
+    document.querySelector('main').append(col);
+    frame.width=w;frame.height=h;frame.title='Scherm '+w;frame.src='/';
+    function describe(){
+      let doc=frame.contentDocument;if(!doc||!doc.body)return;
+      const root=doc.documentElement;
+      const diff=w-root.clientWidth;
+      if(diff && Math.abs(diff)<=20 && (+frame.width+diff)<=w+20)frame.width=+frame.width+diff;
+      label.textContent=root.clientWidth+' × '+root.clientHeight+' • pagina '+root.scrollWidth+' px';
+    }
+    frame.onload=()=>{describe();if(frame.contentDocument?.body)new ResizeObserver(describe).observe(frame.contentDocument.body)};
+    return frame;
+  });
+  document.querySelectorAll('button').forEach(button=>button.onclick=()=>frames.forEach(f=>f.src=button.dataset.url));
+}
+</script></html>
