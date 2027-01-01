@@ -65,3 +65,14 @@
 }
 @media(max-width:360px){.hero h1{font-size:32px}.mbar .btn svg{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.plan-vraag{align-self:flex-start;display:block;font-weight:600;color:var(--green-dark);line-height:1.45;padding:10px 0 10px 14px;border-left:3px solid var(--clay)}
+.plan-vraag span{display:block;text-decoration:underline;text-underline-offset:3px;font-size:15px}
+.plan .stack h2{font-size:clamp(24px,2.6vw,30px)}
+.plan .btn,#buren-na-aanvraag .btn{padding:10px 15px}
+#buren-na-aanvraag{gap:10px}
+#buren-na-aanvraag h3{font-size:22px}
+#buren-na-aanvraag p{margin:0}
+#offerte [data-quote-status]:not(:empty){font-weight:600;color:var(--green-dark);font-size:16px}
+.buren .stack p{color:white}
+@media(min-width:901px){.plan{grid-template-columns:1.9fr repeat(3,minmax(0,1fr));gap:22px}.plan-num{padding-left:17px}}
