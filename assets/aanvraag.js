@@ -13,7 +13,15 @@
   const demo = location.hostname.endsWith('.netlify.app') && location.hostname.startsWith('deploy-preview-');
   const rates = {pure:12, basis:16.5, balance:19.5, exclusive:23};
   const descriptions = {glasvlies:'Glasvlies op maat. Geef de ruimtes en de staat van de ondergrond door.',basis:'Renovlies en sauswerk in één kleur',balance:'Renovlies en sauswerk in twee kleuren',exclusive:'Renovlies en sauswerk in drie of meer kleuren',pure:'Alleen renovlies, je schildert zelf'};
+  const extra = by('aan-extra'), kindOfRequest = by('aan-type');
   let step = 0, direct = false;
+  // Houd de vaste contactbalk buiten het formulier en de bevestiging.
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      document.body.classList.toggle('offerte-in-beeld',entry.isIntersecting);
+    }, {rootMargin:'-60px 0px 0px 0px'});
+    observer.observe(form);
+  }
   function log(label) {
     try { if (typeof window.dhStep === 'function') window.dhStep(label); } catch {}
   }
@@ -64,7 +72,7 @@
       calc.textContent = 'Richtprijs · € '+formatted+' incl. btw'+(neighbor.checked?' en 5% burenkorting':'');
     } else calc.textContent = '';
   }
-  function show(n, focus, shortcut = false) {
+  function show(n, focus, shortcut = false, callback = false) {
     step=n;
     direct=shortcut;
     fields.forEach((f,i)=>f.hidden=i!==step);
@@ -75,7 +83,12 @@
     by('aan-wijzig').hidden = !direct;
     by('aan-balk').hidden = direct;
     next.textContent = step===0 ? 'Verder naar afwerking →' : 'Verder naar contact →';
-    by('aan-titel').textContent = ['Jouw woning','De afwerking','Jouw contactgegevens'][step];
+    by('aan-titel').textContent = callback ? 'Laat je terugbellen' : ['Jouw woning','De afwerking','Jouw contactgegevens'][step];
+    kindOfRequest.value = callback ? 'Terugbellen' : 'Offerte';
+    if (!demo) send.textContent = callback ? 'Bel mij terug' : 'Vraag mijn offerte aan';
+    by('aan-samenvatting').hidden = callback && !place.value && !project.value && !area.value &&
+      pack.selectedIndex===0 && !neighbor.checked && !kind.value && !date.value && !month.value;
+    if (step===2) extra.open = !callback || !!by('f-mail').value || !!by('f-plattegrond').value;
     by('aan-nummer').textContent = direct ? 'Naam en telefoon volstaan' : 'Stap '+(step+1)+' van 3';
     by('aan-balk').value = step+1;
     sync();
@@ -98,7 +111,7 @@
   }
   function shortcut(route,focus) {
     if (missing || !valid(0) || !valid(1)) return;
-    show(2,focus,true);
+    show(2,focus,true,route==='snel');
     log(route);
     log('contact');
   }
@@ -133,6 +146,7 @@
     }
   },true);
   form.addEventListener('invalid',e=>{
+    if (extra.contains(e.target)) extra.open=true;
     const i=fields.findIndex(f=>f.contains(e.target));
     if(i>=0 && i!==step) show(i,false);
   },true);
@@ -141,8 +155,9 @@
   new MutationObserver(sync).observe(pack,{childList:true,subtree:true});
   show(0,false);
   const calculated = query.get('berekend')==='1' || query.get('advies')==='calculator';
-  if (!missing && calculated && rates[pack.value] && query.get('pakket')===pack.value &&
+  if (!missing && query.get('snel')==='1') shortcut('snel',false);
+  else if (!missing && calculated && rates[pack.value] && query.get('pakket')===pack.value &&
       area.valueAsNumber>=100 && area.valueAsNumber<=3000 && Number(query.get('m2'))===area.valueAsNumber) {
     shortcut('calculator',false);
-  } else if (!missing && query.get('snel')==='1') shortcut('snel',false);
+  }
 })();

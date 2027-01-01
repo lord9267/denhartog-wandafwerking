@@ -8,15 +8,20 @@
   var nav = document.querySelector('.nav');
   var burger = document.querySelector('.burger');
   if (nav && burger) {
-    burger.addEventListener('click', function () {
-      var open = nav.classList.toggle('open');
-      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    function menuState(open) {
+      nav.classList.toggle('open',open);
+      burger.setAttribute('aria-expanded',String(open));
+      burger.setAttribute('aria-label',open ? 'Menu sluiten' : 'Menu openen');
+    }
+    burger.addEventListener('click', function () { menuState(!nav.classList.contains('open')); });
+    document.addEventListener('click',function(e) {
+      if (nav.classList.contains('open') && !burger.contains(e.target)) menuState(false);
     });
-    nav.querySelectorAll('.menu a').forEach(function (a) {
-      a.addEventListener('click', function () {
-        nav.classList.remove('open');
-        burger.setAttribute('aria-expanded', 'false');
-      });
+    document.addEventListener('keydown',function(e) {
+      if (e.key === 'Escape' && nav.classList.contains('open')) {
+        menuState(false);
+        burger.focus();
+      }
     });
   }
 
@@ -208,9 +213,21 @@
     }
     form.addEventListener('input',function () {
       if (invitation && !invitation.hidden) invitation.hidden = true;
-      if (!pending && status && status.textContent) status.textContent = '';
+      if (!pending && status && status.textContent) {
+        status.textContent = '';
+        if (help) help.hidden = true;
+      }
     });
+    var help = document.getElementById('aan-hulp');
     var invalidLogged = false;
+    function contactProblem(reason) {
+      problem(reason);
+      status.textContent = 'We konden de ontvangst niet bevestigen. Je gegevens blijven staan. Vraag ons eerst of je aanvraag is aangekomen.';
+      status.setAttribute('class','form-note aan-fout');
+      if (help) help.hidden = false;
+      if (status.focus) status.focus({preventScroll:true});
+      if (status.scrollIntoView) status.scrollIntoView({block:'center'});
+    }
     form.addEventListener('invalid',function () {
       if (!invalidLogged) problem('invoer');
       invalidLogged = true;
@@ -230,7 +247,12 @@
           var details = {};
           try { details = quoteDetails(); } catch (ignore) {}
           if (invitation) invitation.hidden = true;
-          var invite = invitationTarget(details);
+          var request = document.getElementById('aan-type');
+          var callback = request && request.value === 'Terugbellen';
+          details.aanvraagtype = callback ? 'terugbellen' : 'offerte';
+          var invite = callback ? '' : invitationTarget(details);
+          if (help) help.hidden = true;
+          status.setAttribute('class','form-note');
           pending = true;
           track('offerte_verzendpoging','formulier',details);
           submit.disabled = true;
@@ -245,17 +267,16 @@
               headers: { Accept: 'application/json' }
             });
             if (!response.ok) {
-              problem('server');
-              status.textContent = 'Je aanvraag kon niet worden bevestigd. Je gegevens blijven staan. Controleer je gegevens of neem contact op via WhatsApp.';
+              contactProblem('server');
               return;
             }
             var result = await response.json().catch(function(){ return null; });
             if (!result || result.ok !== true) {
-              problem('onbevestigd');
-              status.textContent = 'De ontvangst is niet bevestigd. Neem contact op via WhatsApp voordat je opnieuw verzendt.';
+              contactProblem('onbevestigd');
               return;
             }
-            status.textContent = 'Bedankt! Je offerteaanvraag is ontvangen. We nemen zo snel mogelijk contact met je op.';
+            status.textContent = callback ? 'Bedankt! Je terugbelverzoek is ontvangen. We bellen je zo snel mogelijk terug.' :
+              'Bedankt! Je offerteaanvraag is ontvangen. We nemen zo snel mogelijk contact met je op.';
             form.reset();
             track('offerte_ontvangen', 'formspree_bevestigd', details);
             // De offerte is al ontvangen, ook als het delen niet werkt.
@@ -264,8 +285,7 @@
               status.focus({preventScroll:true});
             } catch (ignore) {}
           } catch (error) {
-            problem('netwerk');
-            status.textContent = 'We konden de ontvangst niet bevestigen. Je gegevens blijven staan. Neem via WhatsApp contact op voordat je opnieuw verzendt.';
+            contactProblem('netwerk');
           } finally {
             pending = false;
             submit.disabled = false;
