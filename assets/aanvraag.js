@@ -85,6 +85,8 @@
     next.textContent = step===0 ? 'Verder naar afwerking →' : 'Verder naar contact →';
     by('aan-titel').textContent = callback ? 'Laat je terugbellen' : ['Jouw woning','De afwerking','Jouw contactgegevens'][step];
     kindOfRequest.value = callback ? 'Terugbellen' : 'Offerte';
+    form.elements.namedItem('_subject').value = (callback ? 'Nieuw terugbelverzoek' : 'Nieuwe offerteaanvraag') + ' via denhartog-wandafwerking.nl';
+    by('aan-wijzig').textContent = callback ? 'Toch een offerte aanvragen' : 'Gegevens aanpassen';
     if (!demo) send.textContent = callback ? 'Bel mij terug' : 'Vraag mijn offerte aan';
     by('aan-samenvatting').hidden = callback && !place.value && !project.value && !area.value &&
       pack.selectedIndex===0 && !neighbor.checked && !kind.value && !date.value && !month.value;
@@ -128,11 +130,33 @@
   next.addEventListener('click',advance);
   back.addEventListener('click',()=>show(step-1,true));
   by('aan-snel').addEventListener('click',()=>shortcut('snel',true));
-  by('aan-wijzig').addEventListener('click',()=>show(0,true));
-  document.querySelectorAll('[data-snel]').forEach(link=>link.addEventListener('click',e=>{
-    if (!missing && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+  // Een terugbelverzoek en een offerte gebruiken hetzelfde formulier. Bewaar alle invoer.
+  function openQuote() {
+    show(0,true);
+    if (query.get('snel') === '1') {
+      const url = new URL(location.href);
+      url.searchParams.delete('snel');
+      history.replaceState(history.state, '', url);
+    }
+  }
+  by('aan-wijzig').addEventListener('click',openQuote);
+  document.querySelectorAll('[data-snel], [data-offerte], [data-sfeer]').forEach(link=>link.addEventListener('click',e=>{
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (link.hasAttribute('data-snel')) {
+      if (!missing) {
+        e.preventDefault();
+        shortcut('snel',true);
+      }
+      return;
+    }
+    const choice = link.dataset.sfeer;
+    if (choice && rates[choice]) {
+      pack.value = choice;
+      pack.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    if (kindOfRequest.value === 'Terugbellen') {
       e.preventDefault();
-      shortcut('snel',true);
+      openQuote();
     }
   }));
   form.addEventListener('keydown',e=>{

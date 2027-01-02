@@ -198,9 +198,13 @@
     }
     else if (href.indexOf('#offerte') !== -1) {
       var link = new URL(href, location.href);
+      if (a.hasAttribute('data-snel') || a.id === 'pcCall') {
+        track('terugbelverzoek_klik', a.id === 'pcCall' ? 'prijscalculator' : 'terugbellen');
+        return;
+      }
       var details = quoteDetails(link.searchParams.get('regio'));
       var origin = link.searchParams.get('advies');
-      var selected = link.searchParams.get('pakket') || link.searchParams.get('dienst');
+      var selected = a.dataset.sfeer || link.searchParams.get('pakket') || link.searchParams.get('dienst');
       if (['team','keuze','prijs','oplevering','calculator'].includes(origin)) details.offerte_route = origin;
       if (['pure','basis','balance','exclusive','glasvlies','sauzen'].includes(selected)) details.pakket = selected;
       if (href.indexOf('buren=1') !== -1) details.burenkorting = 'ja';
@@ -209,6 +213,11 @@
   });
   var form = document.querySelector('form[action*="formspree"]');
   if (form) {
+    // Meet de keuze voordat aanvraag.js het formulier omschakelt.
+    form.addEventListener('click', function (e) {
+      if (e.target.closest('#aan-snel')) track('terugbelverzoek_klik', 'formulier');
+      if (e.target.closest('#aan-wijzig') && isCallback()) track('offerte_klik', 'van_terugbellen');
+    }, true);
     var invitation = document.getElementById('buren-na-aanvraag');
     // Een project uit de vaste lijst mag gedeeld worden, vrije formulierinvoer nooit.
     function invitationTarget(details) {
